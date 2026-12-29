@@ -14,7 +14,7 @@ gcse-classics/
 ├── pyramus-thisbe/
 │   └── index.html        ← Pyramus & Thisbe — 5-tool app (Latin verse)
 ├── herodotus/
-│   └── index.html        ← Tales from Herodotus — 8-tab app (Greek prose)
+│   └── index.html        ← Tales from Herodotus — 12-tab app (Greek prose)
 └── odyssey-10/
     └── index.html        ← Odyssey 10 (Circe) — 5-tool app (Greek verse)
 ```
@@ -57,7 +57,7 @@ Nothing else changes — the landing page and the other three texts are untouche
 | Text                | Tabs | Tools |
 |---------------------|------|-------|
 | Gellius & Pliny     | 8    | Read · Translation · Word order · Translation test · Flashcards · Gap the text · Style · My progress (+ Classroom view) |
-| Tales from Herodotus| 8    | Read · Translation · Word order · Translation test · Flashcards · Gap the text · Style · My progress (+ Classroom view) |
+| Tales from Herodotus| 12   | Read · Translation · Word order · Translation test · Flashcards · Gap the text · Style · Analysis notes · Exam technique · 4 & 8-mark questions · 10-mark question · My progress (+ Classroom view) |
 | Pyramus & Thisbe    | 5    | Read · Translation · Translation test · Flashcards · Gap the text |
 | Odyssey 10 (Circe)  | 5    | Read · Translation · Translation test · Flashcards · Gap the text |
 
