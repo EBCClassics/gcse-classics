@@ -255,16 +255,16 @@ function route() {
   if (!r) { jobs = []; r = ['Not found', `<h1 tabindex="-1">That page is not here</h1><p class="lead"><a class="lk" href="#/${s}">Go back to ${n.name}</a></p>`]; }
   const stay = route.was === `${s}/${a}/${b}` && c !== undefined && !r[2]; route.was = `${s}/${a}/${b}`;
   const B = document.body; B.classList.toggle('playing', !!r[2]); B.classList.toggle('home', !a); B.dataset.s = s; shell(n, a);
-  document.title = `${r[0]}, ${a ? n.name + ', ' : ''}GCSE Classics`; main.innerHTML = r[2] ? r[1] : `<div class="page">${r[1]}</div>`; window.scrollTo(0, 0);
+  document.title = `${r[0]}, ${a ? n.name + ', ' : ''}EBC GCSE Classics Hub`; main.innerHTML = r[2] ? r[1] : `<div class="page">${r[1]}</div>`; window.scrollTo(0, 0);
   main.querySelectorAll('.points .gapb').forEach(x => x.setAttribute('aria-label', 'Gap: show the answer'));
   if (a === 'sentences' && !b) pickSetup(s); const js = jobs; jobs = []; js.forEach(f => f());
   if (route.on && !(r[2] && document.activeElement && main.contains(document.activeElement))) main.querySelector('h1')?.focus({ preventScroll: true }); route.on = true;
 }
 function shell(n, a) {
-  $('#top').innerHTML = `<div id="bar"><a class="brand" href="#/${n.id}">GCSE Classics</a><span class="sp"></span><div class="sw" role="navigation" aria-label="Subject">${S.map(x => `<a href="#/${x.id}${a && a !== 'quick' && x.language ? '/' + a : ''}"${n === x ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}</div><button class="round" data-do="look" aria-label="Text size and colours"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18L8.500 5 14 18M5 13.500h7M15.500 18l3-7 3 7M16.500 15.500h4"/></svg></button></div>`;
+  $('#top').innerHTML = `<div id="bar"><a class="brand" href="#/${n.id}"><span>EBC GCSE</span> <span>Classics Hub</span></a><span class="sp"></span><div class="sw" role="navigation" aria-label="Subject">${S.map(x => `<a href="#/${x.id}${a && a !== 'quick' && x.language ? '/' + a : ''}"${n === x ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}</div><button class="round" data-do="look" aria-label="Text size and colours"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18L8.500 5 14 18M5 13.500h7M15.500 18l3-7 3 7M16.500 15.500h4"/></svg></button></div>`;
   const li = (x, l) => `<a href="#/${n.id}${x ? '/' + x : ''}"${(a || '') === x ? ' aria-current="page"' : ''}>${ic(x || 'home')}<span>${l || cap(x)}</span></a>`, all = n.language ? AREAS : [];
   $('#nav').innerHTML = li('', 'Home') + all.map(x => li(x)).join('');
-  $('#rail').innerHTML = `<a class="brand" href="#/${n.id}">GCSE Classics</a>${li('', n.name)}${all.map(x => li(x)).join('')}<hr>${n.texts.map(t => `<a href="${H.TEXTS_AT + t.to}">${t.title}</a>`).join('')}`;
+  $('#rail').innerHTML = `<a class="brand" href="#/${n.id}"><span>EBC GCSE</span> <span>Classics Hub</span></a>${li('', n.name)}${all.map(x => li(x)).join('')}<hr>${n.texts.map(t => `<a href="${H.TEXTS_AT + t.to}">${t.title}</a>`).join('')}`;
 }
 function look() {
   const d = $('#dlg'), seg = (k, o) => `<div class="seg">${o.map(([v, t]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(db[k] || '') === String(v)}">${t}</button>`).join('')}</div>`;

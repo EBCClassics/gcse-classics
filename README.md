@@ -1,4 +1,4 @@
-# GCSE Classics — language and set texts, one website
+# EBC GCSE Classics Hub — language and set texts, one website
 
 Interactive study tools for the OCR 2027–28 set-text prescriptions
 (Eastbourne College Classics). Everything runs in the browser; no data is

@@ -84,7 +84,7 @@ function shell() {
   const on = k => k === view || (inText && !!STEPS[k]);
   $('#nav').innerHTML = items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span>${n}</span></button>`).join('');
   $('#rail').innerHTML = `<h1>${C.title}</h1>` + items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span style="flex:1">${n}</span></button>`).join('') +
-    '<hr>' + S.map(x => `<button class="s" data-sec="${x.i}"${inText && x === s ? ' aria-current="true"' : ''}><em>${x.n}</em><span>${esc(x.title)}</span></button>`).join('') + '<hr>' + (PREVIEW ? `<button data-go="changes"${c(view === 'changes')}>Design notes for staff</button>` : '<a href="../">All set texts</a>') + `<a href="${OLD}">Old version</a>`;
+    '<hr>' + S.map(x => `<button class="s" data-sec="${x.i}"${inText && x === s ? ' aria-current="true"' : ''}><em>${x.n}</em><span>${esc(x.title)}</span></button>`).join('') + '<hr>' + (PREVIEW ? `<button data-go="changes"${c(view === 'changes')}>Design notes for staff</button>` : '<a href="../">EBC GCSE Classics Hub</a>') + `<a href="${OLD}">Old version</a>`;
 }
 function disp() { const d = st.disp, r = document.documentElement.style; r.setProperty('--gk', 1.38 + d.size * .14 + 'rem'); r.setProperty('--lead', 1.95 + d.lead * .25); r.setProperty('--ls', d.wide ? '.04em' : 0); document.documentElement.classList.toggle('hc', !!d.hc); }
 function render() { shell(); disp(); main.innerHTML = { home, read, translate, analyse, exam, practise, progress, changes }[view](); }
@@ -98,7 +98,7 @@ function home() {
   <div class="box today"><h2>Ten quick questions</h2><p>Vocabulary, gaps, word order and style, mixed together. It takes about five minutes.</p><div><button class="btn p" data-quiz="mixed">Start</button></div></div></div>
   ${stories.map(t => `<section class="story"><h2>${esc(t)}</h2>${S.filter(x => x.story === t).map(x => `<button class="srow${x === s ? ' cur' : ''}" data-sec="${x.i}"><span class="n">${x.n}</span><span><b>${esc(x.title)}</b><span class="sm mut">Lines ${x.range}</span></span></button>`).join('')}</section>`).join('')}
   <p class="sm mut" style="margin-top:28px">Built from the Eastbourne College ${C.booklet} booklet, with the literal translation as taught. Nothing you type is sent anywhere.</p>
-  <div class="foot"><a href="${OLD}">Old version of this site</a>${PREVIEW ? '' : '<a href="../">All set texts</a>'}<button data-go="progress">My progress</button>${PREVIEW ? '<button data-go="changes">Design notes for staff</button>' : ''}</div>`;
+  <div class="foot"><a href="${OLD}">Old version of this site</a>${PREVIEW ? '' : '<a href="../">EBC GCSE Classics Hub</a>'}<button data-go="progress">My progress</button>${PREVIEW ? '<button data-go="changes">Design notes for staff</button>' : ''}</div>`;
 }
 const NAMES = { words: 'Vocabulary', trans: 'Translation', style: 'Style points', exam: 'Exam questions' };
 const seg = (key, opts) => `<div class="seg" role="group">${Object.entries(opts).map(([k, n]) => `<button data-sub="${key}:${k}" aria-pressed="${sub[key] === k}">${n}</button>`).join('')}</div>`;
