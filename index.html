@@ -2,123 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>GCSE Classics Set Texts — Interactive Study Tools</title>
-<style>
-  :root{
-    --ink:#241c17; --muted:#6f6258; --line:#e3d9cd; --paper:#fbf7f0;
-    --panel:#ffffff; --mulberry:#7a1f3d; --mulberry-soft:#f3e2e8;
-    --gold:#b07d2b; --gold-soft:#f4ebd9;
-    --shadow:0 1px 3px rgba(40,25,15,.08),0 8px 26px rgba(40,25,15,.07);
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:var(--ink); background:var(--paper); line-height:1.5; -webkit-text-size-adjust:100%;}
-  .wrap{max-width:1000px; margin:0 auto; padding:34px 20px 70px}
-  header.top{text-align:center; padding-bottom:22px; border-bottom:1px solid var(--line); margin-bottom:30px}
-  .kicker{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--mulberry); font-weight:700}
-  h1{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif; font-size:2rem; margin:.28em 0 .12em; font-weight:600; letter-spacing:.01em}
-  .sub{color:var(--muted); font-size:1rem; max-width:640px; margin:0 auto}
-  .cols{display:grid; grid-template-columns:1fr 1fr; gap:34px; align-items:start}
-  .langcol{min-width:0}
-  .langhead{display:flex; align-items:baseline; gap:12px; padding:2px 4px 12px; border-bottom:2px solid var(--accent); margin-bottom:16px}
-  .langhead .en{font-family:Georgia,serif; font-size:1.28rem; font-weight:600; color:var(--ink)}
-  .langhead .native{font-family:Georgia,serif; font-style:italic; font-size:1rem; color:var(--accent)}
-  .langhead .count{margin-left:auto; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
-  .latin{--accent:var(--mulberry); --accent-soft:var(--mulberry-soft)}
-  .greek{--accent:var(--gold); --accent-soft:var(--gold-soft)}
-  .card{display:block; text-decoration:none; color:inherit; background:var(--panel);
-    border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:14px;
-    box-shadow:var(--shadow); padding:18px 20px 16px; margin-bottom:16px; transition:transform .14s, box-shadow .14s, border-color .14s}
-  .card:hover{transform:translateY(-3px); box-shadow:0 2px 6px rgba(40,25,15,.10),0 16px 34px rgba(40,25,15,.12); border-color:var(--accent)}
-  .card:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
-  .cardtop{display:flex; align-items:center; gap:10px; margin-bottom:8px}
-  .tag{font-size:.68rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase;
-    color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:4px 11px}
-  .cardtop .arrow{margin-left:auto; color:var(--accent); font-weight:700; font-size:1.05rem; transition:transform .14s}
-  .card:hover .arrow{transform:translateX(3px)}
-  .ctitle{font-family:Georgia,"Iowan Old Style",Palatino,serif; font-size:1.28rem; font-weight:600; margin:0}
-  .cwork{color:var(--muted); font-style:italic; font-size:.92rem; margin:3px 0 8px}
-  .cdesc{font-size:.95rem; margin:0 0 12px}
-  .cspec{font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); border-top:1px solid var(--line); padding-top:10px}
-  footer{margin-top:34px; padding-top:18px; border-top:1px solid var(--line); text-align:center;
-    font-size:.8rem; color:var(--muted); line-height:1.6}
-  footer b{color:var(--ink)}
-  @media (max-width:720px){
-    .wrap{padding:26px 16px 56px}
-    h1{font-size:1.7rem}
-    .cols{grid-template-columns:1fr; gap:26px}
-  }
-</style>
+<title>GCSE Classics</title>
+<link rel="stylesheet" href="hub/hub.css?v=4">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="kicker">Eastbourne College · Classics</div>
-    <h1>GCSE Set Texts</h1>
-    <div class="sub">Interactive study tools for the OCR 2027–28 prescriptions. Read, translate,
-      construe the word order, test yourself, drill vocabulary and analyse style — all in the browser.
-      Choose a text to begin.</div>
-  </header>
-
-  <div class="cols">
-
-    <section class="langcol latin" aria-labelledby="latin-h">
-      <div class="langhead">
-        <span class="en" id="latin-h">Latin</span>
-        <span class="native">Lingua Latina</span>
-        <span class="count">2 texts</span>
-      </div>
-
-      <a class="card" href="gellius-pliny/">
-        <div class="cardtop"><span class="tag">Prose</span><span class="arrow" aria-hidden="true">→</span></div>
-        <p class="ctitle">Gellius &amp; Pliny</p>
-        <p class="cwork">Aulus Gellius, <i>Attic Nights</i> V.14 · Pliny, <i>Letters</i> IX.33</p>
-        <p class="cdesc">Androcles and the lion; the dolphin of Hippo.</p>
-        <div class="cspec">OCR GCSE Latin · Prose Literature A · 2027–28</div>
-      </a>
-
-      <a class="card" href="pyramus-thisbe/">
-        <div class="cardtop"><span class="tag">Verse</span><span class="arrow" aria-hidden="true">→</span></div>
-        <p class="ctitle">Pyramus &amp; Thisbe</p>
-        <p class="cwork">Ovid, <i>Metamorphoses</i> IV.55–166</p>
-        <p class="cdesc">The tragic lovers of Babylon, divided by a wall.</p>
-        <div class="cspec">OCR GCSE Latin · Verse Literature · 2027–28</div>
-      </a>
-    </section>
-
-    <section class="langcol greek" aria-labelledby="greek-h">
-      <div class="langhead">
-        <span class="en" id="greek-h">Greek</span>
-        <span class="native">Ἑλληνικά</span>
-        <span class="count">2 texts</span>
-      </div>
-
-      <a class="card" href="herodotus/">
-        <div class="cardtop"><span class="tag">Prose</span><span class="arrow" aria-hidden="true">→</span></div>
-        <p class="ctitle">Tales from Herodotus</p>
-        <p class="cwork">Herodotus 1.24 · 9.93–94 · 1.157–159</p>
-        <p class="cdesc">Arion and the dolphin; Euenius; the suppliants at Cyme.</p>
-        <div class="cspec">OCR GCSE Classical Greek · Prose Literature A · 2027–28</div>
-      </a>
-
-      <a class="card" href="odyssey-10/">
-        <div class="cardtop"><span class="tag">Verse</span><span class="arrow" aria-hidden="true">→</span></div>
-        <p class="ctitle">Odyssey 10</p>
-        <p class="cwork">Homer, <i>Odyssey</i> 10 (Circe)</p>
-        <p class="cdesc">Odysseus and his men on the island of Circe.</p>
-        <div class="cspec">OCR GCSE Classical Greek · Verse Literature · 2027–28</div>
-      </a>
-    </section>
-
-  </div>
-
-  <footer>
-    Built from the Eastbourne College set-text booklets · literal translations as taught.
-    <b>No data is collected or sent anywhere</b> — everything runs in your browser.
-  </footer>
-</div>
+<a class="skip" href="#main">Skip to the content</a>
+<nav id="rail" aria-label="Sections"></nav>
+<div id="top"></div>
+<main id="main" tabindex="-1"><noscript>This site needs JavaScript switched on.</noscript></main>
+<nav id="nav" aria-label="Sections, phone"></nav>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script src="hub/config.js?v=4"></script>
+<script src="hub/art.js?v=4"></script>
+<script src="hub/latin.js?v=4"></script>
+<script src="hub/greek.js?v=4"></script>
+<script src="hub/app.js?v=4"></script>
 </body>
 </html>

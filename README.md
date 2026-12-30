@@ -1,16 +1,23 @@
-# GCSE Classics Set Texts — one website
+# GCSE Classics — language and set texts, one website
 
 Interactive study tools for the OCR 2027–28 set-text prescriptions
 (Eastbourne College Classics). Everything runs in the browser; no data is
-collected or sent anywhere, so the pages are safe to embed in Teams. The new
-Herodotus and Pyramus sites also remember answers in the pupil's own browser; set `SAVING`
-to `false` at the top of that text's `app.js` to stop that.
+collected or sent anywhere, so the pages are safe to embed in Teams. The
+hub and the new Herodotus and Pyramus sites also remember answers in the pupil's own
+browser; set `SAVING` to `false` in `hub/config.js`, or at the top of that text's
+`app.js`, to stop that.
 
 ## What's in the box
 
 ```
 gcse-classics/
-├── index.html            ← landing page (Latin | Greek)
+├── index.html            ← main page: the GCSE Classics hub (Latin and Greek)
+├── hub/                  ← how the hub works
+│   ├── config.js         ← the list of subjects and set texts, and the SAVING setting
+│   ├── latin.js, greek.js  ← vocabulary, grammar, constructions and sentences
+│   ├── app.js, hub.css   ← how it works and how it looks
+│   ├── art.js, fonts/    ← pictures and fonts
+├── old/index.html        ← the earlier landing page, linked from the hub
 ├── gellius-pliny/
 │   └── index.html        ← Gellius & Pliny — 8-tab app (Latin prose)
 ├── pyramus-thisbe/
@@ -57,8 +64,10 @@ Nothing else changes — the landing page and the other three texts are untouche
 ## Adding a fifth text later
 
 1. Create a new folder, e.g. `catullus/`, and put its `index.html` inside.
-2. Add one more card to `index.html` (copy an existing `<a class="card">`
-   block, change the `href` to `catullus/`, and edit the title/blurb).
+2. Add one more entry to the subject's `texts` in `hub/config.js`, and a picture
+   in `hub/art.js`. A new subject, such as Class Civ, is one more entry in
+   `SUBJECTS` in the same file.
+3. Raise the `?v=` numbers in the main `index.html`.
 
 ## Current tool sets
 
