@@ -484,18 +484,11 @@ function buildConstrue(area){
   const byc={}; flat.forEach((o,i)=>{(byc[o.cid]=byc[o.cid]||[]).push(i);});
   Object.keys(byc).map(Number).sort((a,b)=>a-b).forEach(c=>{
     const members=byc[c];
-    const mergedContent={}, contentOf={};
-    members.forEach((i,pos)=>{ const tk=flat[i].tok;
-      if(isArt(tk)){ const ac=artCase(tk);
-        for(let q=pos+1;q<members.length;q++){ const j=members[q], nt=flat[j].tok; if(isArt(nt)) continue;
-          if(nt.pos && ['SUBJ','OBJ','GEN','DAT'].indexOf(nt.pos)>=0 && caseMatch(ac,nt.pos)){ mergedContent[j]=true; contentOf[i]=j; break; } } } });
-    const items=[];
-    members.forEach(i=>{ if(mergedContent[i]) return; const tk=flat[i].tok;
-      const cj=(isArt(tk)&&contentOf[i]!=null)?contentOf[i]:null;
-      const toks=(cj!=null)?[i,cj]:[i];
-      const numTok=(cj!=null)?cj:i;
-      const key=Math.min.apply(null,toks.map(t=>flat[t].tok.k));
-      items.push({anchor:numTok, numTok:numTok, toks:toks, key:key}); });
+    /* an article joins only the word that follows it in the English, so the English always reads in order */
+    const items=[]; let held=[];
+    members.slice().sort((a,b)=>flat[a].tok.k-flat[b].tok.k).forEach((i,pos,all)=>{ const tk=flat[i].tok;
+      if(isArt(tk) && pos<all.length-1){ held.push(i); return; }
+      items.push({anchor:i, numTok:i, toks:held.concat(i), key:tk.k}); held=[]; });
     items.sort((a,b)=>a.key-b.key);
     items.forEach((it,k)=>it.number=k+1);
     items.forEach(it=>{ it.english=it.toks.slice().sort((x,y)=>flat[x].tok.k-flat[y].tok.k).map(t=>flat[t].tok.e||'').join(''); });
