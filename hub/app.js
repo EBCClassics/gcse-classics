@@ -20,13 +20,13 @@ const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden=
 const AREAS = ['vocabulary', 'grammar', 'constructions', 'sentences'], cap = s => s[0].toUpperCase() + s.slice(1);
 const D = s => window.LANG[s], subj = id => S.find(s => s.id === id);
 const go = (href, t, d, n) => `<a class="go" href="${href}">${n ? `<i class="n">${n}</i>` : ''}<span><b>${t}</b>${d ? `<span class="sm">${d}</span>` : ''}</span>${ic('ch', 'ch')}</a>`;
-const topics = (s, g) => D(s).topics.filter(t => t.group === g), words = s => D(s).vocab.reduce((n, v) => n + v.w.length, 0);
+const topics = (s, g) => D(s).topics.filter(t => t.group === g), words = s => deck(s, 'all').length;
 const lt = (s, x) => `<span lang="${subj(s).lang}">${esc(x)}</span>`;
 const mix = x => esc(x).replace(/[\u0370-\u03ff\u1f00-\u1fff][\u0370-\u03ff\u1f00-\u1fff’᾿]*/g, '<span class="gk" lang="grc">$&</span>');
 const back = (h, t) => `<a class="back" href="${h}">${ic('ch')}${t}</a>`;
 
 /* ---------- home ---------- */
-const blurb = { latin: ['450 words in 15 lists', 'Principal parts, cases, endings', 'Participles to indirect questions', '100 to translate and check'], greek: ['Lists 1 to 9, and the essentials', 'Verbs, pronouns, aorists', 'Participles to result clauses', '310 to translate and check'] };
+const blurb = { latin: ['450 words in 15 lists', 'Tables, principal parts, cases', 'Participles to indirect questions', '100 to translate and check'], greek: ['404 words in 20 lists', 'Verbs, pronouns, aorists', 'Participles to result clauses', '310 to translate and check'] };
 function home(s) {
   const n = subj(s), miss = n.language ? missOf(s).length : 0;
   return [n.name, `<section class="hero" style="background:${n.hero.bg};color:${n.hero.ink}">${window.ART[s] || ''}<div class="in"><h1 tabindex="-1">${n.name}</h1><p>Language and set texts for GCSE</p>${n.language ? `<a class="btn w" href="#/${s}/quick">Ten quick questions</a>` : ''}</div></section>
@@ -43,22 +43,22 @@ function wordRow(s, w) {
 }
 function vocab(s) {
   const vs = D(s).vocab, n = missOf(s).length, T = TIERS[s], open = db.tier || 1;
-  const firsts = v => lt(s, v.w[0][0].split(',')[0].split(' ')[0]) + ' …';
+  const firsts = v => v.w[0][0].split(',')[0].split(' ')[0];
   later(() => { const f = $('#find'); f.oninput = () => search(s, f.value); const tg = $('#tiers'); if (tg) { const draw = g => { db.tier = g; save(); tg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === g)); $('#tierlist').innerHTML = `<p class="mut">${T[g - 1][2]}</p>` + vs.filter(v => v.group === g).map(v => go(`#/${s}/vocabulary/${v.id}`, v.title, pl(v.w.length, 'word'), v.id)).join(''); }; tg.onclick = e => { const b = e.target.closest('button'); if (b) draw(+b.dataset.g); }; draw(open); } });
   return ['Vocabulary', `<h1 tabindex="-1">Vocabulary</h1><label class="find">${ic('find')}<input id="find" type="search" autocomplete="off" aria-label="Find a word" placeholder="${s === 'latin' ? 'Find a word in Latin or English' : 'Find a word (no accents needed)'}"></label><div id="hits" aria-live="polite"></div>
   <div id="lists"><a class="cta" href="#/${s}/vocabulary/all/quiz"><span><b>Test me on any words</b><span>Twelve at random from all ${words(s)}</span></span>${ic('ch')}</a>${n ? `<a class="again" href="#/${s}/vocabulary/missed">${pl(n, 'word')} to go back over${ic('ch')}</a>` : ''}
-  ${T.length ? `<div class="seg" id="tiers" role="group" aria-label="Which lists">${T.map(t => `<button data-g="${t[0]}">${t[1]}</button>`).join('')}</div><div id="tierlist" class="list"></div>` : `<section class="sec"><h2>Lists</h2><div class="nums">${vs.filter(v => v.id === 't').concat(vs.filter(v => v.id !== 't')).map(v => `<a href="#/${s}/vocabulary/${v.id}" class="${v.id === 't' ? 'wide' : ''}"><b>${v.id === 't' ? v.title : v.id}</b><span class="sm">${v.id === 't' ? `${v.w.length} words. Start here.` : firsts(v)}</span></a>`).join('')}</div></section>`}
+  ${T.length ? `<div class="seg" id="tiers" role="group" aria-label="Which lists">${T.map(t => `<button data-g="${t[0]}">${t[1]}</button>`).join('')}</div><div id="tierlist" class="list"></div>` : `<section class="sec"><h2>Lists</h2>${vs.filter(v => v.id === 't').map(v => `<a class="every" href="#/${s}/vocabulary/t"><b>${v.title}</b><span class="sm">${v.w.length} words</span></a>`).join('')}<div class="nums">${vs.filter(v => v.id !== 't').map(v => `<a href="#/${s}/vocabulary/${v.id}" aria-label="List ${v.id}, starting with ${firsts(v)}">${v.id}</a>`).join('')}</div></section>`}
   <section class="sec list"><h2>More help</h2>${go(`#/${s}/vocabulary/alike`, 'Words that look alike', 'The ones that cause the most mistakes')}${go(`#/${s}/vocabulary/how`, 'How to learn a list', 'A method that works')}</section></div>`];
 }
 const bare = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ');
 function search(s, q) {
   q = bare(q.trim()); $('#lists').hidden = !!q; if (!q) return void ($('#hits').innerHTML = '');
-  const r = []; for (const v of D(s).vocab) for (const w of v.w) if (bare(w[0] + ' ' + w[1] + ' ' + w[2]).split(/[\s,/;()]+/).some(x => x.startsWith(q))) r.push([w, v]);
+  const r = []; for (const v of D(s).vocab) if (v.id !== 't') for (const w of v.w) if (bare(w[0] + ' ' + w[1] + ' ' + w[2]).split(/[\s,/;()]+/).some(x => x.startsWith(q))) r.push([w, v]);
   $('#hits').innerHTML = r.length ? `<p class="mut sm" style="margin-top:14px">${pl(r.length, 'word')}</p>` + r.slice(0, 40).map(([w]) => `<div class="wd">${wordRow(s, w).join('')}</div>`).join('') + (r.length > 40 ? '<p class="mut">Keep typing to narrow this down.</p>' : '') : '<p class="mut" style="margin-top:14px">No word on these lists matches that. Try the dictionary form, or the start of the word.</p>';
 }
 
 function deck(s, id) {
-  const all = D(s).vocab; if (id === 'all') return all.flatMap(v => v.w.map((w, i) => ({ k: v.id + ':' + i, w })));
+  const all = D(s).vocab; if (id === 'all') return all.filter(v => v.id !== 't').flatMap(v => v.w.map((w, i) => ({ k: v.id + ':' + i, w })));
   if (id === 'missed') return missOf(s).map(k => { const [l, i] = k.split(':'), v = all.find(x => x.id === l); return v && v.w[i] && { k, w: v.w[i] }; }).filter(Boolean);
   const v = all.find(x => x.id === id); return v && v.w.map((w, i) => ({ k: id + ':' + i, w }));
 }
@@ -117,9 +117,9 @@ const NEAR = { 'Purpose clause (PC)': ['Indirect command (IC)', 'Result clause (
 const tagOps = (s, tag) => { const n = NEAR[tag] || []; return shuffle([tag, ...n, ...shuffle(tagsOf(s).filter(t => t !== tag && !n.includes(t)))].slice(0, 4)); };
 function quick(s) {
   const d = D(s), all = deck(s, 'all');
-  const make = () => { const back = shuffle(missOf(s)).slice(0, 2).map(k => all.find(x => x.k === k)).filter(Boolean), rest = shuffle(all.filter(x => !back.includes(x))).slice(0, 6 - back.length);
+  const make = () => { const back = shuffle(deck(s, 'missed')).slice(0, 2), rest = shuffle(all.filter(x => !back.some(y => y.k === x.k || y.w[0] === x.w[0]))).slice(0, 6 - back.length);
     const v = [...back, ...rest].map((c, i) => wordQ(s, c, i > 3, all));
-    const plain = x => x.replace(/<[^>]+>/g, ''), f = shuffle(d.forms).slice(0, 2).map(x => { const ops = shuffle([x, ...shuffle(d.forms.filter(y => plain(y[1]).split(':').pop().trim() !== plain(x[1]).split(':').pop().trim())).slice(0, 3)]); return { ask: 'What does this form mean?', q: lt(s, x[0]), ops: ops.map(y => plain(y[1]).split(':').pop().trim()), ok: ops.indexOf(x), after: `${lt(s, x[0])} is from ${x[1]}` }; });
+    const plain = x => x.replace(/<[^>]+>/g, ''), mean = y => plain(y[1]).split(':').pop().trim(), f = shuffle(d.forms).slice(0, 2).map(x => { const ops = shuffle([x, ...shuffle(d.forms).filter((y, k, z) => mean(y) !== mean(x) && z.findIndex(q => mean(q) === mean(y)) === k).slice(0, 3)]); return { ask: 'What does this form mean?', q: lt(s, x[0]), ops: ops.map(y => plain(y[1]).split(':').pop().trim()), ok: ops.indexOf(x), after: `${lt(s, x[0])} is from ${x[1]}` }; });
     const by = {}; shuffle(tagged(s)).forEach(y => by[y.x[2]] = by[y.x[2]] || y); const c = shuffle(Object.values(by)).slice(0, 2).map(y => { const ops = tagOps(s, y.x[2]); return { ask: 'Which construction is this?', q: `<span class="long">${lt(s, y.x[0])}</span>`, ops, ok: ops.indexOf(y.x[2]), after: `<b>${y.x[2]}.</b> ${mix(y.x[1].split(' / ')[0])}` }; });
     return shuffle([...v, ...f, ...c]); };
   return choices(make, { s, name: 'Ten quick questions', href: `#/${s}`, more: 'Ten more' });
@@ -138,7 +138,7 @@ function how(s) {
   <section class="sec"><h2>Other ways to test yourself</h2><ul class="recap"><li><b>Write everything you remember.</b> Give yourself three minutes to write down every word from a list, with meanings. Then check what you missed.</li><li><b>Ask someone at home.</b> They read out the ${L}; you give the meaning.</li><li><b>Make a link.</b> Think of an English word that comes from the ${L}. This also helps with the derivation question.</li></ul></section>`];
 }
 /* reference pages in Grammar */
-const REF = { latin: [['parts', 'Principal parts', 'The patterns, then the exceptions'], ['forms', 'Form to dictionary', '30 verb forms as you meet them in a passage'], ['cases', 'What the cases do', 'The main uses of each case'], ['endings', 'Verb endings', 'Spot the person, tense and subjunctive'], ['questions', 'Answering grammar questions', 'What to write for each type']],
+const REF = { latin: [['tables', 'Noun and verb tables', 'Nouns, adjectives, pronouns and every tense'], ['parts', 'Principal parts', 'The patterns, then the exceptions'], ['forms', 'Form to dictionary', '30 verb forms as you meet them in a passage'], ['cases', 'What the cases do', 'The main uses of each case'], ['endings', 'Verb endings', 'Spot the person, tense and subjunctive'], ['questions', 'Answering grammar questions', 'What to write for each type']],
   greek: [['tables', 'Noun and verb tables', 'The article, nouns, παύω and infinitives'], ['parts', 'Principal parts', 'Verbs that change their stem'], ['forms', 'Form to dictionary', '20 verb forms as you meet them in a passage'], ['questions', 'Answering grammar questions', 'What to write for each type']] };
 const lastScore = k => db.set[k] ? `Last time: ${db.set[k][0]} out of ${db.set[k][1]}` : '';
 const sub = { c1: 'puella videns, servi liberati', c2: 'urbe capta', c3: 'dixit servum currere', c4: 'ut, ne, tam … ut', c5: 'timebat ne, cum, rogavit cur' };
@@ -154,13 +154,26 @@ function ref(s, id) {
   if (id === 'cases') b = table(d.cases);
   if (id === 'endings') b = table(d.endings, false);
   if (id === 'questions') b = `<p class="lead">Section A of the language paper has 10 marks of short questions on the grammar of the first passage. Each needs a short, precise answer.${s === 'greek' ? ' In Greek they are only asked about words on the Restricted Vocabulary List.' : ''}</p>${table(d.gq)}<p style="max-width:66ch">${s === 'latin' ? d.deriv : d.gqp[d.gqp.length - 1].replace(' The derivation column in Lists 1–9 gives you a bank of them.', ' The vocabulary lists give you a bank of them.')}</p>`;
-  if (id === 'tables') { const secs = []; d.tool.slice(2).forEach(x => { const t = x.h && x.h.replace(/<\/?b>/g, ''); if (x.k === 'h' && !/^(Active)$/.test(t)) secs.push([t, []]); else if (/^Verb endings/.test(x.h || '')) secs.push(['Verbs: active', []]); else if (t !== 'Active') secs[secs.length - 1][1].push(x); });
+  if (id === 'tables' && d.tool) { const secs = []; d.tool.slice(2).forEach(x => { const t = x.h && x.h.replace(/<\/?b>/g, ''); if (x.k === 'h' && !/^(Active)$/.test(t)) secs.push([t, []]); else if (/^Verb endings/.test(x.h || '')) secs.push(['Verbs: active', []]); else if (t !== 'Active') secs[secs.length - 1][1].push(x); });
     secs.forEach(x => x[0] = { 'The article': 'Article', 'First and second declension': 'Nouns 1 and 2', 'Third declension': 'Nouns 3', 'What the cases do': 'Cases', 'Middle and passive': 'Verbs: middle and passive', 'Spotting the tense and voice': 'Spot the tense' }[x[0]] || x[0]);
-    later(() => { const el = $('#tabs'), draw = i => { el.querySelectorAll('button').forEach((y, k) => y.setAttribute('aria-pressed', k === i)); $('#tab').innerHTML = secs[i][1].map(x => x.k === 't' ? table(x.rows, x.rows[0].length > 2 || /If you see/.test(x.rows[0][0]), x.rows[0].length > 3 ? 'forms' : '') : `<p style="max-width:66ch">${x.h}</p>`).join(''); }; el.onclick = e => { const y = e.target.closest('button'); if (y) draw([...el.children].indexOf(y)); }; draw(0); });
-    b = `<div class="chips" id="tabs" role="group" aria-label="Which table">${secs.map(x => `<button class="chip">${x[0]}</button>`).join('')}</div><div id="tab"></div>`; }
+    b = tabbed(secs.map(([t, xs]) => ({ t, subs: [['', xs.map(x => x.k === 't' ? table(x.rows, x.rows[0].length > 2 || /If you see/.test(x.rows[0][0]), x.rows[0].length > 3 ? 'forms' : '') : `<p style="max-width:66ch">${x.h}</p>`).join('')]] }))); }
+  if (id === 'tables' && d.tabs) b = tabbed(d.tabs.map(x => ({ t: x.t, subs: (x.subs || [['', x.rows, x.h]]).map(([n, rows, h]) => [n, table(rows, true, rows[0].length > 4 ? 'forms' : 'forms fit') + (h ? `<p style="max-width:66ch">${h}</p>` : '')]) })));
   return [r[1], `${back(`#/${s}/grammar`, 'Grammar')}<h1 tabindex="-1">${r[1]}</h1>${b}`];
 }
 
+/* tables, one at a time: a tab, sometimes a second row of tabs, and a way to cover the forms */
+function tabbed(tabs) {
+  later(() => { const T = $('#tabs'), U = $('#subs'), K = $('#hide'), B = $('#tab'); let a = 0, c = 0, hide = false;
+    const press = (el, k) => [...el.children].forEach((y, j) => y.setAttribute('aria-pressed', j === k));
+    const cells = () => { B.classList.toggle('hid', hide); K.setAttribute('aria-pressed', hide); B.querySelectorAll('td:not(:first-child)').forEach(x => { x.classList.remove('on'); hide ? x.setAttribute('tabindex', 0) : x.removeAttribute('tabindex'); if (hide) { x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Hidden: show the form'); } else { x.removeAttribute('role'); x.removeAttribute('aria-label'); } }); };
+    const draw = () => { const t = tabs[a]; press(T, a); U.hidden = t.subs.length < 2; U.innerHTML = t.subs.map(x => `<button class="chip">${mix(x[0])}</button>`).join(''); press(U, c); B.innerHTML = t.subs[c][1]; cells(); };
+    const show = x => { if (!hide || !x) return; x.classList.add('on'); x.removeAttribute('aria-label'); };
+    const near = b => b.scrollIntoView({ block: 'nearest', inline: 'center' });
+    T.onclick = e => { const y = e.target.closest('button'); if (y) { a = [...T.children].indexOf(y); c = 0; draw(); near(y); } };
+    U.onclick = e => { const y = e.target.closest('button'); if (y) { c = [...U.children].indexOf(y); draw(); U.children[c].focus({ preventScroll: true }); near(U.children[c]); } };
+    K.onclick = () => { hide = !hide; cells(); }; B.onclick = e => show(e.target.closest('td:not(:first-child)')); B.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const x = e.target.closest('td[tabindex]'); if (x) { e.preventDefault(); show(x); } } }; draw(); });
+  return `<div class="chips" id="tabs" role="group" aria-label="Which table">${tabs.map(x => `<button class="chip">${x.t}</button>`).join('')}</div><div class="chips sub" id="subs" role="group" aria-label="Which part"></div><div class="tool"><button class="chip" id="hide" aria-pressed="false">Hide the forms</button><span class="mut sm">Then tap each to check.</span></div><div id="tab"></div>`;
+}
 function constructions(s) {
   return ['Constructions', `<h1 tabindex="-1">Constructions</h1><p class="lead">How the parts of a sentence fit together.</p><a class="cta" href="#/${s}/sentences/mixed"><span><b>Can you spot them?</b><span>Ten mixed sentences: name it, then translate</span></span>${ic('ch')}</a><div class="sec list">${topics(s, 'constructions').map(t => topicRow(s, t)).join('')}</div>`];
 }
