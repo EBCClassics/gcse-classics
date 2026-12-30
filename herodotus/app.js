@@ -12,7 +12,8 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
 const STOP = new Set('the a an and or but of to in on at is are was were be been it its they them he him his we you that this these those with by for from as not so had has have would'.split(' '));
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const I = { home: icon('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'), text: icon('<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>'),
+const HUB = '../#/greek';
+const I = { hub: icon('<path d="M12 3.500 21 8.500v1.500H3V8.500zM6 10v7M12 10v7M18 10v7M3 20h18"/>'), list: icon('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'), home: icon('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'), text: icon('<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>'),
   practise: icon('<path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/>'), progress: icon('<path d="M5 20v-6M12 20V9M19 20V4"/>'),
   aa: icon('<path d="M3 18 8 6l5 12M5 14h6M15 18l3-8 3 8M16 15.500h4"/>'), x: icon('<path d="M6 6l12 12M18 6 6 18"/>'), l: icon('<path d="M15 5l-7 7 7 7"/>'), r: icon('<path d="M9 5l7 7-7 7"/>'), down: icon('<path d="M6 9l6 6 6-6"/>'), big: icon('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>') };
 
@@ -71,11 +72,11 @@ function shell() {
     : `<div id="pick"><b>${{ home: 'Tales from Herodotus', practise: 'Practise', progress: 'Progress', changes: 'Design notes' }[view]}</b></div>`) + `<button class="ic" data-a="display" aria-label="Text size and spacing">${I.aa}</button>`;
   $('#steps').hidden = !inText;
   $('#steps').innerHTML = Object.entries(STEPS).map(([k, n]) => `<button data-go="${k}"${c(view === k)}>${n}</button>`).join('');
-  const items = [['home', 'Home', I.home], [lastStep, 'Text', I.text], ['practise', 'Practise', I.practise]];
+  const items = [['home', 'Contents', I.list], [lastStep, 'Text', I.text], ['practise', 'Practise', I.practise]];
   const on = k => k === view || (inText && !!STEPS[k]);
-  $('#nav').innerHTML = items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span>${n}</span></button>`).join('');
-  $('#rail').innerHTML = `<h1>Tales from Herodotus</h1>` + items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span style="flex:1">${n}</span></button>`).join('') +
-    '<hr>' + S.map(x => `<button class="s" data-sec="${x.i}"${inText && x === s ? ' aria-current="true"' : ''}><em>${x.n}</em><span>${esc(x.title)}</span></button>`).join('') + '<hr>' + (PREVIEW ? `<button data-go="changes"${c(view === 'changes')}>Design notes for staff</button>` : '<a href="../">EBC GCSE Classics Hub</a>') + `<a href="${OLD}">Old version</a>`;
+  $('#nav').innerHTML = `<a class="hub" href="${HUB}" aria-label="Back to the EBC GCSE Classics Hub">${I.hub}<span>Hub</span></a>` + items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span>${n}</span></button>`).join('');
+  $('#rail').innerHTML = `<a class="hub" href="${HUB}">${I.hub}<span>EBC GCSE Classics Hub</span></a><h1>Tales from Herodotus</h1>` + items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span style="flex:1">${n}</span></button>`).join('') +
+    '<hr>' + S.map(x => `<button class="s" data-sec="${x.i}"${inText && x === s ? ' aria-current="true"' : ''}><em>${x.n}</em><span>${esc(x.title)}</span></button>`).join('') + '<hr>' + (PREVIEW ? `<button data-go="changes"${c(view === 'changes')}>Design notes for staff</button>` : '') + `<a href="${OLD}">Old version</a>`;
 }
 function disp() { const d = st.disp, r = document.documentElement.style; r.setProperty('--gk', 1.38 + d.size * .14 + 'rem'); r.setProperty('--lead', 1.95 + d.lead * .25); r.setProperty('--ls', d.wide ? '.04em' : 0); document.documentElement.classList.toggle('hc', !!d.hc); }
 function render() { shell(); disp(); main.innerHTML = { home, read, translate, analyse, exam, practise, progress, changes }[view](); }
@@ -99,7 +100,7 @@ function home() {
   <div class="box today"><h2>Ten quick questions</h2><p>Vocabulary, gaps, word order and style, mixed together. It takes about five minutes.</p><div><button class="btn p" data-quiz="mixed">Start</button></div></div></div>
   ${stories.map(t => `<section class="story"><h2>${esc(t)}</h2>${S.filter(x => x.story === t).map(x => `<button class="srow${x === s ? ' cur' : ''}" data-sec="${x.i}"><span class="n">${x.n}</span><span><b>${esc(x.title)}</b><span class="sm mut">Lines ${x.range}</span></span></button>`).join('')}</section>`).join('')}
   <p class="sm mut" style="margin-top:28px">Built from the Eastbourne College Herodotus booklet, with the literal translation as taught. Nothing you type is sent anywhere.</p>
-  <div class="foot"><a href="${OLD}">Old version of this site</a>${PREVIEW ? '' : '<a href="../">EBC GCSE Classics Hub</a>'}<button data-go="progress">My progress</button>${PREVIEW ? '<button data-go="changes">Design notes for staff</button>' : ''}</div>`;
+  <div class="foot"><a href="${OLD}">Old version of this site</a>${PREVIEW ? '' : `<a href="${HUB}">EBC GCSE Classics Hub</a>`}<button data-go="progress">My progress</button>${PREVIEW ? '<button data-go="changes">Design notes for staff</button>' : ''}</div>`;
 }
 const NAMES = { words: 'Vocabulary', trans: 'Translation', style: 'Style points', exam: 'Exam questions' };
 const seg = (key, opts) => `<div class="seg" role="group">${Object.entries(opts).map(([k, n]) => `<button data-sub="${key}:${k}" aria-pressed="${sub[key] === k}">${n}</button>`).join('')}</div>`;

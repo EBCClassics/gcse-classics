@@ -13,7 +13,8 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 const norm = w => w.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
 const STOP = new Set('the a an and or but of to in on at is are was were be been it its they them he him his we you that this these those with by for from as not so had has have would'.split(' '));
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const I = { home: icon('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'), text: icon('<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>'),
+const HUB = '../#/greek';
+const I = { hub: icon('<path d="M12 3.500 21 8.500v1.500H3V8.500zM6 10v7M12 10v7M18 10v7M3 20h18"/>'), list: icon('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'), home: icon('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'), text: icon('<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>'),
   practise: icon('<path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/>'), progress: icon('<path d="M5 20v-6M12 20V9M19 20V4"/>'),
   aa: icon('<path d="M3 18 8 6l5 12M5 14h6M15 18l3-8 3 8M16 15.500h4"/>'), x: icon('<path d="M6 6l12 12M18 6 6 18"/>'), l: icon('<path d="M15 5l-7 7 7 7"/>'), r: icon('<path d="M9 5l7 7-7 7"/>'), down: icon('<path d="M6 9l6 6 6-6"/>'), big: icon('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>') };
 
@@ -47,6 +48,8 @@ function construe(toks) { toks = pieces(toks);
 /* a phrase set out for reading: verse keeps its lines, with the rest of each line faded */
 const unitLat = (s, u) => !C.verse ? esc(s.sense[u].lat) : s.lines.filter(l => l.t.some(t => t.u === u)).map(l => `<span class="vl"><i>${l.n}</i><span>${l.t.map(t => { const w = esc((t.pre || '') + t.s + (t.p || '')); return t.u === u ? w : `<span class="ctx">${w}</span>`; }).join(' ')}</span></span>`).join('');
 const clauses = s => { const out = []; let c = []; s.flat.forEach(t => { c.push(t); if (/[.;·]/.test(t.p || '')) { out.push(c); c = []; } }); if (c.length) out.push(c); return out; };
+/* a line as printed, with -que joined to its word */
+const whole = l => l.t.map(t => (t.pre || '') + t.s + (t.p || '')).join(' ').replace(/ -(?=\p{L})/gu, '');
 const lineOf = (s, t) => s.lines.find(l => l.t.includes(t)).n;
 
 /* ---------- saved state (this device only) ---------- */
@@ -85,11 +88,11 @@ function shell() {
     : `<div id="pick"><b>${{ home: C.title, practise: 'Practise', progress: 'Progress', changes: 'Design notes' }[view]}</b></div>`) + `<button class="ic" data-a="display" aria-label="Text size and spacing">${I.aa}</button>`;
   $('#steps').hidden = !inText;
   $('#steps').innerHTML = Object.entries(STEPS).map(([k, n]) => `<button data-go="${k}"${c(view === k)}>${n}</button>`).join('');
-  const items = [['home', 'Home', I.home], [lastStep, 'Text', I.text], ['practise', 'Practise', I.practise]];
+  const items = [['home', 'Contents', I.list], [lastStep, 'Text', I.text], ['practise', 'Practise', I.practise]];
   const on = k => k === view || (inText && !!STEPS[k]);
-  $('#nav').innerHTML = items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span>${n}</span></button>`).join('');
-  $('#rail').innerHTML = `<h1>${C.title}</h1>` + items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span style="flex:1">${n}</span></button>`).join('') +
-    '<hr>' + S.map(x => grp(x) + `<button class="s" data-sec="${x.i}"${inText && x === s ? ' aria-current="true"' : ''}><em>${no(x)}</em><span>${esc(x.title)}</span></button>`).join('') + '<hr>' + (PREVIEW ? `<button data-go="changes"${c(view === 'changes')}>Design notes for staff</button>` : '<a href="../">EBC GCSE Classics Hub</a>') + `<a href="${OLD}">Old version</a>`;
+  $('#nav').innerHTML = `<a class="hub" href="${HUB}" aria-label="Back to the EBC GCSE Classics Hub">${I.hub}<span>Hub</span></a>` + items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span>${n}</span></button>`).join('');
+  $('#rail').innerHTML = `<a class="hub" href="${HUB}">${I.hub}<span>EBC GCSE Classics Hub</span></a><h1>${C.title}</h1>` + items.map(([k, n, i]) => `<button data-go="${k}"${c(on(k))}>${i}<span style="flex:1">${n}</span></button>`).join('') +
+    '<hr>' + S.map(x => grp(x) + `<button class="s" data-sec="${x.i}"${inText && x === s ? ' aria-current="true"' : ''}><em>${no(x)}</em><span>${esc(x.title)}</span></button>`).join('') + '<hr>' + (PREVIEW ? `<button data-go="changes"${c(view === 'changes')}>Design notes for staff</button>` : '') + `<a href="${OLD}">Old version</a>`;
 }
 function disp() { const d = st.disp, r = document.documentElement.style; r.setProperty('--gk', 1.38 + d.size * .14 + 'rem'); r.setProperty('--lead', 1.95 + d.lead * .25); r.setProperty('--ls', d.wide ? '.04em' : 0); document.documentElement.classList.toggle('hc', !!d.hc); }
 function render() { shell(); disp(); main.innerHTML = { home, read, translate, analyse, exam, practise, progress, changes }[view](); }
@@ -103,13 +106,13 @@ function home() {
   <div class="box today"><h2>Ten quick questions</h2><p>Vocabulary, gaps, word order and style, mixed together. It takes about five minutes.</p><div><button class="btn p" data-quiz="mixed">Start</button></div></div></div>
   ${stories.map(t => `<section class="story"><h2>${esc(t)}</h2>${S.filter(x => x.story === t).map(x => `<button class="srow${x === s ? ' cur' : ''}" data-sec="${x.i}"><span class="n">${no(x)}</span><span><b>${esc(x.title)}</b><span class="sm mut">Lines ${rng(x)}</span></span></button>`).join('')}</section>`).join('')}
   <p class="sm mut" style="margin-top:28px">Built from the Eastbourne College ${C.booklet} booklet, with the literal translation as taught. Nothing you type is sent anywhere.</p>
-  <div class="foot"><a href="${OLD}">Old version of this site</a>${PREVIEW ? '' : '<a href="../">EBC GCSE Classics Hub</a>'}<button data-go="progress">My progress</button>${PREVIEW ? '<button data-go="changes">Design notes for staff</button>' : ''}</div>`;
+  <div class="foot"><a href="${OLD}">Old version of this site</a>${PREVIEW ? '' : `<a href="${HUB}">EBC GCSE Classics Hub</a>`}<button data-go="progress">My progress</button>${PREVIEW ? '<button data-go="changes">Design notes for staff</button>' : ''}</div>`;
 }
 const NAMES = { words: 'Vocabulary', trans: 'Translation', style: 'Style points', exam: 'Exam questions' };
 const seg = (key, opts) => `<div class="seg" role="group">${Object.entries(opts).map(([k, n]) => `<button data-sub="${key}:${k}" aria-pressed="${sub[key] === k}">${n}</button>`).join('')}</div>`;
 
 /* ---------- read ---------- */
-function textLines(s, cls) { return `<div class="greek" lang="${LG}">${s.lines.map(l => `<div class="ln"><i>${l.n % 5 === 0 || l === s.lines[0] ? l.n : ''}</i><div>${l.t.map(t => `${esc(t.pre)}<w tabindex="0" role="button" data-w="${s.flat.indexOf(t)}" class="${cls(t, s.flat.indexOf(t))}">${esc(t.s)}</w>${esc(t.p)}`).join(' ')}</div></div>`).join('')}</div>`; }
+function textLines(s, cls) { return `<div class="greek" lang="${LG}">${s.lines.map(l => `<div class="ln"><i>${l.n % 5 === 0 || l === s.lines[0] ? l.n : ''}</i><div>${l.t.map(t => `${esc(t.pre)}<w tabindex="0" role="button" data-w="${s.flat.indexOf(t)}" class="${cls(t, s.flat.indexOf(t))}">${esc(t.s)}</w>${esc(t.p)}`).join(' ').replace(/ (<w [^>]*>)-/g, '$1')}</div></div>`).join('')}</div>`; }
 function read() {
   const s = cur(); sub.read ||= 'text'; let h = seg('read', { text: LN, order: 'Word order', both: 'With English' });
   if (sub.read === 'text') {
@@ -179,7 +182,7 @@ function exam() {
   if (!s.exam[k]) return h + `<div class="quiz stack"><h2>No question for this section yet</h2><p>These sections have an ${k === 'four' ? '4' : '8'}-mark question to practise:</p><div class="row">${S.filter(x => x.exam[k]).map(x => `<button class="btn" data-sec="${x.i}">${x.lab ? x.lab + ":" : x.n + "."} ${esc(x.title)}</button>`).join('')}</div></div>`;
   const q = s.exam[k], id = s.i + '-' + k, rec = st.ex[id] || {}, mins = k === 'four' ? 5 : 12;
   const L = q.r ? s.lines.filter(l => l.n >= q.r[0] && l.n <= q.r[1]) : null;
-  const gk = L ? L.map(l => `<div class="ln"><i>${l.n % 5 === 0 || l === L[0] ? l.n : ''}</i><div>${esc(l.t.map(t => (t.pre || '') + t.s + (t.p || '')).join(' '))}</div></div>`).join('') : esc(q.gk);
+  const gk = L ? L.map(l => `<div class="ln"><i>${l.n % 5 === 0 || l === L[0] ? l.n : ''}</i><div>${esc(whole(l))}</div></div>`).join('') : esc(q.gk);
   const missed = rec.miss || {};
   return h + `<div class="quiz stack"><h2>${esc(q.q)}</h2>${q.bullets ? `<ul style="margin:0;padding-left:20px">${q.bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : `<p class="mut">${esc(q.ln[0].toUpperCase() + q.ln.slice(1))}</p>`}
   <details class="box" ${sub.pass === false ? '' : 'open'}><summary style="font-weight:700;cursor:pointer">The ${LN}</summary><div class="greek" lang="${LG}" style="line-height:1.7;font-size:1.25rem;margin-top:8px">${gk}</div>${q.en ? `<p class="mut" style="margin-top:8px">${esc(q.en)}</p>` : ''}</details>
@@ -201,7 +204,7 @@ function page(k) { const P = window.PAGES[k], c = P.find(x => x.id === sub[k]) |
   return `<div class="jump" role="group" aria-label="Parts of this page">${P.map(x => `<button class="chip" data-pgo="${k}:${x.id}" aria-pressed="${x === c}">${x.s}</button>`).join('')}</div><div class="pagebody" style="max-width:760px;margin:auto">${d.innerHTML}</div><div class="row" style="max-width:760px;margin:24px auto 0">${d.querySelector('textarea') ? '<button class="btn" data-a="copypage">Copy what I wrote</button><span class="sm mut" id="copied" aria-live="polite"></span>' : ''}<span class="sp"></span>${P[i + 1] ? `<button class="btn p" data-pgo="${k}:${P[i + 1].id}">Next: ${P[i + 1].s}</button>` : ''}</div>`; }
 
 /* ---------- print ---------- */
-function printSheet() { const s = cur(); $('#printView').innerHTML = `<h2>${C.title}</h2><p>${nm(s)}: ${esc(s.title)}. ${esc(s.loc)}, lines ${s.range}. ${esc(s.summary)}</p><h3>Text</h3>${s.lines.map(l => `<div class="pl"><span>${l.n}</span><span lang="${LG}">${esc(l.t.map(t => (t.pre || '') + t.s + (t.p || '')).join(' '))}</span></div>`).join('')}<h3>Literal translation</h3><table>${s.sense.map(q => `<tr><td lang="${LG}">${esc(q.lat)}</td><td>${esc(q.en)}</td></tr>`).join('')}</table><h3>Style and technique</h3>${s.style.map(f => `<p class="ps"><b>Line ${esc(f.ref)}, ${f.tech}.</b> ${f.en} ${f.effect}</p>`).join('')}${C.verse && s.exam.eight ? `<h3>8-mark question</h3><p><b>${s.exam.eight.q}</b> [8]</p><ul>${s.exam.eight.bullets.map(x => `<li>${x}</li>`).join('')}</ul>${s.exam.eight.pts.map(p => `<p class="ps"><b>${p.l}.</b> ${p.t}</p>`).join('')}` : ''}`; dlg.open && dlg.close(); print(); }
+function printSheet() { const s = cur(); $('#printView').innerHTML = `<h2>${C.title}</h2><p>${nm(s)}: ${esc(s.title)}. ${esc(s.loc)}, lines ${s.range}. ${esc(s.summary)}</p><h3>Text</h3>${s.lines.map(l => `<div class="pl"><span>${l.n}</span><span lang="${LG}">${esc(whole(l))}</span></div>`).join('')}<h3>Literal translation</h3><table>${s.sense.map(q => `<tr><td lang="${LG}">${esc(q.lat)}</td><td>${esc(q.en)}</td></tr>`).join('')}</table><h3>Style and technique</h3>${s.style.map(f => `<p class="ps"><b>Line ${esc(f.ref)}, ${f.tech}.</b> ${f.en} ${f.effect}</p>`).join('')}${C.verse && s.exam.eight ? `<h3>8-mark question</h3><p><b>${s.exam.eight.q}</b> [8]</p><ul>${s.exam.eight.bullets.map(x => `<li>${x}</li>`).join('')}</ul>${s.exam.eight.pts.map(p => `<p class="ps"><b>${p.l}.</b> ${p.t}</p>`).join('')}` : ''}`; dlg.open && dlg.close(); print(); }
 
 /* ---------- practise ---------- */
 const MODES = { mixed: ['Mixed', 'Words, gaps, word order and style'], words: ['Vocabulary', 'Choose the meaning'], cards: ['Flashcards', 'Recall it, then flip'], gaps: ['Gaps', 'Type the missing word'], order: ['Word order', `Tap the ${LN} in English order`], style: ['Style points', 'Say the point, then check'] };

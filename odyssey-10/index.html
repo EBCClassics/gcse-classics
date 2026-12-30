@@ -43,6 +43,8 @@ svg{display:block}.mut{color:var(--mut)}.sm{font-size:.875rem}[hidden]{display:n
 #steps button[aria-current]::after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--brand)}
 #nav{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
 #nav button{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.8125rem;font-weight:600;color:var(--mut)}
+#nav a.hub{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.8125rem;font-weight:600;color:var(--mut);text-decoration:none;border-right:1px solid var(--line)}
+#rail a.hub{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;margin-bottom:12px;border:1.5px solid currentColor;font-size:.94rem;font-weight:700;line-height:1.2;flex:none}#rail a.hub svg{flex:none}
 #nav button[aria-current]{color:var(--brand)}
 #nav button[aria-current] svg{stroke-width:2.6}
 main{max-width:1040px;margin:auto;padding:16px 16px 96px}
@@ -167,6 +169,6 @@ main{padding:24px 32px 60px}#hero{margin:-24px -32px 0}#hero .in{padding:52px 40
 <div id="printView"></div>
 <dialog id="dlg" aria-label="Options"></dialog>
 <script src="data.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
