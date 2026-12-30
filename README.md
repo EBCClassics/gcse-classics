@@ -3,8 +3,8 @@
 Interactive study tools for the OCR 2027–28 set-text prescriptions
 (Eastbourne College Classics). Everything runs in the browser; no data is
 collected or sent anywhere, so the pages are safe to embed in Teams. The new
-Herodotus site also remembers answers in the pupil's own browser; set `SAVING`
-to `false` at the top of `herodotus/app.js` to stop that.
+Herodotus and Pyramus sites also remember answers in the pupil's own browser; set `SAVING`
+to `false` at the top of that text's `app.js` to stop that.
 
 ## What's in the box
 
@@ -14,7 +14,9 @@ gcse-classics/
 ├── gellius-pliny/
 │   └── index.html        ← Gellius & Pliny — 8-tab app (Latin prose)
 ├── pyramus-thisbe/
-│   └── index.html        ← Pyramus & Thisbe — 5-tool app (Latin verse)
+│   ├── index.html        ← Pyramus & Thisbe — new design (Latin verse)
+│   ├── app.js, data.js, fonts/   ← same arrangement as herodotus/
+│   └── old/index.html    ← the earlier tabbed version, linked from the new one
 ├── herodotus/
 │   ├── index.html        ← Tales from Herodotus — new design (Greek prose)
 │   ├── app.js            ← how it works (SAVING and PREVIEW settings at the top)
@@ -42,7 +44,7 @@ just upload the folder and keep the structure intact.
 
 ## Updating one text on its own (the whole point)
 
-Each text apart from Herodotus is a single self-contained `index.html` inside its own folder (for Herodotus, edit `data.js` for content and raise the `?v=` numbers in `index.html` afterwards), so the
+Each text apart from Herodotus and Pyramus & Thisbe is a single self-contained `index.html` inside its own folder (for those two, edit `data.js` for content and raise the `?v=` numbers in `index.html` afterwards), so the
 four apps never touch each other. To update just one text:
 
 1. Build/export that text's new app as a single HTML file.
@@ -65,9 +67,10 @@ Nothing else changes — the landing page and the other three texts are untouche
 | Gellius & Pliny     | 8    | Read · Translation · Word order · Translation test · Flashcards · Gap the text · Style · My progress (+ Classroom view) |
 | Tales from Herodotus| 4 steps + Practise | Read (Greek · Word order · With English) · Translate (Write it · Fill the gaps) · Analyse (In the text · All notes) · Exam (4, 8 and 10 marks · How to) · Practise (mixed, vocabulary, flashcards, gaps, word order, style) · My progress (+ Classroom view, print) |
 | Herodotus, old version | 12   | Read · Translation · Word order · Translation test · Flashcards · Gap the text · Style · Analysis notes · Exam technique · 4 & 8-mark questions · 10-mark question · My progress (+ Classroom view) |
-| Pyramus & Thisbe    | 5    | Read · Translation · Translation test · Flashcards · Gap the text |
+| Pyramus & Thisbe    | 4 steps + Practise | Read · Translate · Analyse · Exam (8 marks) · Practise · My progress (+ Classroom view, print) |
+| Pyramus, old version | 8   | Read · Translation · Word order · Translation test · Flashcards · Gap the text · Style · My progress (+ Classroom view) |
 | Odyssey 10 (Circe)  | 5    | Read · Translation · Translation test · Flashcards · Gap the text |
 
-Pyramus & Thisbe and Odyssey 10 can be upgraded to the full 8-tab shell (adding
+Odyssey 10 can be upgraded to the full 8-tab shell (adding
 Word order, Style and My progress) as a later job, one text at a time, without
 disturbing the others.
