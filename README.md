@@ -2,7 +2,9 @@
 
 Interactive study tools for the OCR 2027–28 set-text prescriptions
 (Eastbourne College Classics). Everything runs in the browser; no data is
-collected or sent anywhere, so the pages are safe to embed in Teams.
+collected or sent anywhere, so the pages are safe to embed in Teams. The new
+Herodotus site also remembers answers in the pupil's own browser; set `SAVING`
+to `false` at the top of `herodotus/app.js` to stop that.
 
 ## What's in the box
 
@@ -14,7 +16,11 @@ gcse-classics/
 ├── pyramus-thisbe/
 │   └── index.html        ← Pyramus & Thisbe — 5-tool app (Latin verse)
 ├── herodotus/
-│   └── index.html        ← Tales from Herodotus — 12-tab app (Greek prose)
+│   ├── index.html        ← Tales from Herodotus — new design (Greek prose)
+│   ├── app.js            ← how it works (SAVING and PREVIEW settings at the top)
+│   ├── data.js           ← the text, notes and questions
+│   ├── fonts/            ← fonts, so nothing loads from another site
+│   └── old/index.html    ← the earlier 12-tab version, linked from the new one
 └── odyssey-10/
     └── index.html        ← Odyssey 10 (Circe) — 5-tool app (Greek verse)
 ```
@@ -36,7 +42,7 @@ just upload the folder and keep the structure intact.
 
 ## Updating one text on its own (the whole point)
 
-Each text is a single self-contained `index.html` inside its own folder, so the
+Each text apart from Herodotus is a single self-contained `index.html` inside its own folder (for Herodotus, edit `data.js` for content and raise the `?v=` numbers in `index.html` afterwards), so the
 four apps never touch each other. To update just one text:
 
 1. Build/export that text's new app as a single HTML file.
@@ -57,7 +63,8 @@ Nothing else changes — the landing page and the other three texts are untouche
 | Text                | Tabs | Tools |
 |---------------------|------|-------|
 | Gellius & Pliny     | 8    | Read · Translation · Word order · Translation test · Flashcards · Gap the text · Style · My progress (+ Classroom view) |
-| Tales from Herodotus| 12   | Read · Translation · Word order · Translation test · Flashcards · Gap the text · Style · Analysis notes · Exam technique · 4 & 8-mark questions · 10-mark question · My progress (+ Classroom view) |
+| Tales from Herodotus| 4 steps + Practise | Read (Greek · Word order · With English) · Translate (Write it · Fill the gaps) · Analyse (In the text · All notes) · Exam (4, 8 and 10 marks · How to) · Practise (mixed, vocabulary, flashcards, gaps, word order, style) · My progress (+ Classroom view, print) |
+| Herodotus, old version | 12   | Read · Translation · Word order · Translation test · Flashcards · Gap the text · Style · Analysis notes · Exam technique · 4 & 8-mark questions · 10-mark question · My progress (+ Classroom view) |
 | Pyramus & Thisbe    | 5    | Read · Translation · Translation test · Flashcards · Gap the text |
 | Odyssey 10 (Circe)  | 5    | Read · Translation · Translation test · Flashcards · Gap the text |
 
