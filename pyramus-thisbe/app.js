@@ -88,7 +88,12 @@ function shell() {
     '<hr>' + S.map(x => `<button class="s" data-sec="${x.i}"${inText && x === s ? ' aria-current="true"' : ''}><em>${x.n}</em><span>${esc(x.title)}</span></button>`).join('') + '<hr>' + (PREVIEW ? `<button data-go="changes"${c(view === 'changes')}>Design notes for staff</button>` : '') + `<a href="${OLD}">Old version</a>`;
 }
 function disp() { const d = st.disp, r = document.documentElement.style; r.setProperty('--gk', 1.38 + d.size * .14 + 'rem'); r.setProperty('--lead', 1.95 + d.lead * .25); r.setProperty('--ls', d.wide ? '.04em' : 0); document.documentElement.classList.toggle('hc', !!d.hc); }
-function render() { shell(); disp(); main.innerHTML = { home, read, translate, analyse, exam, practise, progress, changes }[view](); }
+/* redrawing would lose the keyboard user's place, so go back to the same control, or to the top of the new screen */
+function render() {
+  const a = document.activeElement, box = a?.closest('#main,#nav,#steps,#rail'), at = box && a.matches('button,a') && [...a.attributes].filter(x => x.name.startsWith('data-')).map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('');
+  shell(); disp(); main.innerHTML = { home, read, translate, analyse, exam, practise, progress, changes }[view]();
+  if (at && !a.isConnected) { const n = [...document.querySelectorAll(at)].find(x => x.offsetParent); if (n) n.focus({ preventScroll: true }); else { main.tabIndex = -1; main.style.outline = 'none'; main.focus({ preventScroll: true }); } }
+}
 
 /* ---------- home ---------- */
 function home() {

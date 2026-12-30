@@ -37,6 +37,9 @@
     padding:.55em .95em; cursor:pointer; min-width:3.2em}
   button:hover{border-color:var(--gold)}
   button:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  .hub{position:absolute; top:10px; left:12px; color:var(--ink); text-decoration:none; font-size:1rem; border:1px solid #5a4049; border-radius:10px; padding:.55em .95em}
+  @media(max-width:380px){header{padding-top:56px}}
+  .hub:hover{border-color:var(--gold)} .hub:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
   button.preset.on{background:var(--gold); color:#2a1b22; border-color:var(--gold); font-weight:700}
   button.big{font-size:1.15rem; padding:.65em 1.5em; font-weight:700}
   #go{background:var(--mulberry); border-color:var(--mulberry-hi)}
@@ -52,6 +55,7 @@
 </style>
 </head>
 <body>
+<a class="hub" href="../#/latin">Hub</a>
 <header>
   <h1>BIG <span>LATIN</span></h1>
   <div class="label" id="label" contenteditable="true" spellcheck="false" title="Click to change">tempus fugit</div>
