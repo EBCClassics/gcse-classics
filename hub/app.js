@@ -9,8 +9,18 @@ const KEY = 'gcse-classics-hub-v1'; let db = {};
 try { if (H.SAVING) db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 if (typeof db !== 'object' || !db) db = {}; db.miss = db.miss || {}; db.set = db.set || {};
 const save = () => { if (H.SAVING) try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
-const missOf = s => (db.miss[s] = db.miss[s] || []);
-const mark = (s, id, ok) => { const m = missOf(s), i = m.indexOf(id); if (ok && i >= 0) m.splice(i, 1); if (!ok && i < 0) m.push(id); save(); };
+/* anything missed comes back: once it is right it returns the next day, then after three days, then after a week, and then it is done.
+   Words are kept as list:number, sentences as topic~set~number */
+const BACK = [1, 3, 7], today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+db.when = db.when || {};
+const missOf = s => (db.miss[s] = db.miss[s] || []), whenOf = s => (db.when[s] = db.when[s] || {});
+const isSent = k => k.includes('~'), dueOn = (s, k) => (whenOf(s)[k] || [0, 0])[1];
+const dueOf = (s, sent) => missOf(s).filter(k => isSent(k) === !!sent && dueOn(s, k) <= today());
+const laterOf = (s, sent) => missOf(s).filter(k => isSent(k) === !!sent && dueOn(s, k) > today()).length;
+const mark = (s, id, ok) => { const m = missOf(s), w = whenOf(s), i = m.indexOf(id);
+  if (!ok) { if (i < 0) m.push(id); w[id] = [0, today()]; }
+  else if (i >= 0 && dueOn(s, id) <= today()) { const b = (w[id] || [0])[0]; if (b < BACK.length) w[id] = [b + 1, today() + BACK[b]]; else { m.splice(i, 1); delete w[id]; } }
+  save(); };
 /* look */
 const applyLook = () => { const r = document.documentElement; if (db.theme) r.dataset.theme = db.theme; else delete r.dataset.theme; r.style.fontSize = db.size ? db.size + '%' : ''; };
 applyLook();
@@ -25,12 +35,14 @@ const lt = (s, x) => `<span lang="${subj(s).lang}">${esc(x)}</span>`;
 const mix = x => esc(x).replace(/[\u0370-\u03ff\u1f00-\u1fff][\u0370-\u03ff\u1f00-\u1fff’᾿]*/g, '<span class="gk" lang="grc">$&</span>');
 const back = (h, t) => `<a class="back" href="${h}">${ic('ch')}${t}</a>`;
 
+const againLink = (s, sent) => `<a class="again" href="#/${s}/${sent ? 'sentences' : 'vocabulary'}/missed">${pl(dueOf(s, sent).length, sent ? 'sentence' : 'word')} to go back over${ic('ch')}</a>`;
+
 /* ---------- home ---------- */
 const blurb = { latin: ['450 words in 15 lists', 'Tables, principal parts, cases', 'Participles to indirect questions', '100 to translate and check'], greek: ['404 words in 20 lists', 'Verbs, pronouns, aorists', 'Participles to result clauses', '310 to translate and check'] };
 function home(s) {
-  const n = subj(s), miss = n.language ? missOf(s).length : 0;
+  const n = subj(s), words2 = n.language ? dueOf(s).length : 0, sents = n.language ? dueOf(s, 1).length : 0;
   return [n.name, `<section class="hero" style="background:${n.hero.bg};color:${n.hero.ink}">${window.ART[s] || ''}<div class="in"><h1 tabindex="-1">${n.name}</h1><p>Language and set texts for GCSE</p>${n.language ? `<a class="btn w" href="#/${s}/quick">Ten quick questions</a>` : ''}</div></section>
-  ${n.language ? `<section class="sec"><h2>Language</h2><div class="tiles">${AREAS.map((a, i) => `<a class="tile t${i}" href="#/${s}/${a}"><span class="glyph" lang="${n.lang}" aria-hidden="true">${n.tiles[i]}</span><b>${cap(a)}</b><span class="sm">${blurb[s][i]}</span></a>`).join('')}</div>${miss ? `<a class="again" href="#/${s}/vocabulary/missed">${pl(miss, 'word')} to go back over${ic('ch')}</a>` : ''}</section>` : ''}
+  ${n.language ? `<section class="sec"><h2>Language</h2><div class="tiles">${AREAS.map((a, i) => `<a class="tile t${i}" href="#/${s}/${a}"><span class="glyph" lang="${n.lang}" aria-hidden="true">${n.tiles[i]}</span><b>${cap(a)}</b><span class="sm">${blurb[s][i]}</span></a>`).join('')}</div>${words2 ? againLink(s, 0) : ''}${sents ? againLink(s, 1) : ''}</section>` : ''}
   <section class="sec"><h2>Set texts</h2><div class="texts">${n.texts.map(t => `<article class="t" style="background:${t.bg}"><h3><a href="${H.TEXTS_AT + t.to}">${t.title}</a></h3><p>${t.kind}<span class="wide">. ${t.about}</span></p>${window.ART[t.art]}</article>`).join('')}</div></section>
   <footer><nav aria-label="More">${s === 'latin' ? `<a class="lk" href="${H.TEXTS_AT}big-latin/">Big Latin timer</a>` : ''}<a class="lk" href="${H.TEXTS_AT + H.OLD}">Old version of this site</a><button class="lk" data-do="look">Text size and colours</button></nav><p>Eastbourne College Classics, for the OCR 2027–28 set texts. Nothing you type is sent anywhere.</p></footer>`];
 }
@@ -42,11 +54,11 @@ function wordRow(s, w) {
   return [`<span class="w" lang="${subj(s).lang}">${h}${w[3] ? ' <span class="star" lang="en" title="Easy to confuse, or irregular">★</span>' : ''}</span>`, `<span class="m">${mix(w[2])}${w[4] ? `<span class="d">${esc(w[4])}</span>` : ''}</span>`];
 }
 function vocab(s) {
-  const vs = D(s).vocab, n = missOf(s).length, T = TIERS[s], open = db.tier || 1;
+  const vs = D(s).vocab, n = dueOf(s).length, T = TIERS[s], open = db.tier || 1;
   const firsts = v => v.w[0][0].split(',')[0].split(' ')[0];
   later(() => { const f = $('#find'); f.oninput = () => search(s, f.value); const tg = $('#tiers'); if (tg) { const draw = g => { db.tier = g; save(); tg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === g)); $('#tierlist').innerHTML = `<p class="mut">${T[g - 1][2]}</p>` + vs.filter(v => v.group === g).map(v => go(`#/${s}/vocabulary/${v.id}`, v.title, pl(v.w.length, 'word'), v.id)).join(''); }; tg.onclick = e => { const b = e.target.closest('button'); if (b) draw(+b.dataset.g); }; draw(open); } });
   return ['Vocabulary', `<h1 tabindex="-1">Vocabulary</h1><label class="find">${ic('find')}<input id="find" type="search" autocomplete="off" aria-label="Find a word" placeholder="${s === 'latin' ? 'Find a word in Latin or English' : 'Find a word (no accents needed)'}"></label><div id="hits" aria-live="polite"></div>
-  <div id="lists"><a class="cta" href="#/${s}/vocabulary/all/quiz"><span><b>Test me on any words</b><span>Twelve at random from all ${words(s)}</span></span>${ic('ch')}</a>${n ? `<a class="again" href="#/${s}/vocabulary/missed">${pl(n, 'word')} to go back over${ic('ch')}</a>` : ''}
+  <div id="lists"><a class="cta" href="#/${s}/vocabulary/all/quiz"><span><b>Test me on any words</b><span>Twelve at random from all ${words(s)}</span></span>${ic('ch')}</a>${n ? againLink(s, 0) : ''}
   ${T.length ? `<div class="seg" id="tiers" role="group" aria-label="Which lists">${T.map(t => `<button data-g="${t[0]}">${t[1]}</button>`).join('')}</div><div id="tierlist" class="list"></div>` : `<section class="sec"><h2>Lists</h2>${vs.filter(v => v.id === 't').map(v => `<a class="every" href="#/${s}/vocabulary/t"><b>${v.title}</b><span class="sm">${v.w.length} words</span></a>`).join('')}<div class="nums">${vs.filter(v => v.id !== 't').map(v => `<a href="#/${s}/vocabulary/${v.id}" aria-label="List ${v.id}, starting with ${firsts(v)}">${v.id}</a>`).join('')}</div></section>`}
   <section class="sec list"><h2>More help</h2>${go(`#/${s}/vocabulary/alike`, 'Words that look alike', 'The ones that cause the most mistakes')}${go(`#/${s}/vocabulary/how`, 'How to learn a list', 'A method that works')}</section></div>`];
 }
@@ -59,13 +71,14 @@ function search(s, q) {
 
 function deck(s, id) {
   const all = D(s).vocab; if (id === 'all') return all.filter(v => v.id !== 't').flatMap(v => v.w.map((w, i) => ({ k: v.id + ':' + i, w })));
-  if (id === 'missed') return missOf(s).map(k => { const [l, i] = k.split(':'), v = all.find(x => x.id === l); return v && v.w[i] && { k, w: v.w[i] }; }).filter(Boolean);
+  if (id === 'missed') return dueOf(s).map(k => { const [l, i] = k.split(':'), v = all.find(x => x.id === l); return v && v.w[i] && { k, w: v.w[i] }; }).filter(Boolean);
   const v = all.find(x => x.id === id); return v && v.w.map((w, i) => ({ k: id + ':' + i, w }));
 }
 const deckName = (s, id) => id === 'missed' ? 'Words to go back over' : id === 'all' ? 'All words' : listName(D(s).vocab.find(x => x.id === id));
+const nothing = (s, sent) => { const n = laterOf(s, sent), w = sent ? 'sentence' : 'word', a = sent ? 'sentences' : 'vocabulary'; return [`${cap(w)}s to go back over`, `${back(`#/${s}/${a}`, cap(a))}<h1 tabindex="-1">Nothing to go back over${n ? ' today' : ''}</h1><p class="lead">${n ? `${pl(n, w)} you missed before will come back in the next few days.` : `${cap(w)}s you miss will come back here, first the next day and then a few days later, until you know them.`}</p>`]; };
 function list(s, id) {
   const d = deck(s, id); if (!d || id === 'all') return null; const v = D(s).vocab.find(x => x.id === id), base = `#/${s}/vocabulary/${id}`, st = { cov: 0, star: false };
-  if (!d.length) return ['Words to go back over', `${back(`#/${s}/vocabulary`, 'Vocabulary')}<h1 tabindex="-1">Nothing to go back over</h1><p class="lead">Words you miss in the cards or the quiz will appear here.</p>`];
+  if (!d.length) return nothing(s, 0);
   later(() => { const box = $('#deck'), some = d.some(x => x.w[3]) && !d.every(x => x.w[3]);
     const draw = () => { box.innerHTML = `<div class="chips"><button class="chip" data-x="2" aria-pressed="${st.cov === 2}">Hide English</button><button class="chip" data-x="1" aria-pressed="${st.cov === 1}">Hide ${subj(s).name}</button>${some ? `<button class="chip" data-x="s" aria-pressed="${st.star}" aria-label="Tricky words only">★ Tricky</button>` : ''}</div><div class="words h${st.cov}">${(st.star ? d.filter(x => x.w[3]) : d).map(x => `<${st.cov ? 'button data-x="row"' : 'div'} class="wd">${wordRow(s, x.w).join('')}</${st.cov ? 'button' : 'div'}>`).join('')}</div>`; };
     box.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; const x = b.dataset.x; if (x === 'row') return b.classList.toggle('on'); if (x === 's') st.star = !st.star; else st.cov = st.cov === +x ? 0 : +x; draw(); box.querySelector(`[data-x="${x}"]`).focus(); }; draw(); });
@@ -77,7 +90,7 @@ const step = (i, n) => { $('#mt').style.width = i / n * 100 + '%'; $('#ct').text
 const stage = (h, c = '') => { const o = $('#stage'); o.className = ''; void o.offsetWidth; o.className = 'in ' + c; o.innerHTML = h; o.scrollTop = 0; }, act = h => { const a = $('#act'); a.className = ''; a.innerHTML = h; a.onclick = null; };
 const finish = (ok, n, title, text, btns, extra = '') => { step(n, n); stage(`<div class="end"><p class="score"><b>${ok}</b> out of ${n}</p><div class="dots" aria-hidden="true">${Array.from({ length: Math.min(n, 47) }, (_, i) => `<i class="${i < ok ? 'y' : ''}"></i>`).join('')}</div><h2 tabindex="-1">${title}</h2><p>${text}</p>${extra}</div>`); act(btns); $('#stage h2').focus({ preventScroll: true }); };
 function cards(s, id) {
-  const all = deck(s, id); if (!all || !all.length) return null; const base = `#/${s}/vocabulary/${id}`;
+  const all = deck(s, id); if (!all || !all.length) return id === 'missed' ? nothing(s, 0) : null; const base = `#/${s}/vocabulary/${id}`;
   later(() => { let q = shuffle(all), i = 0, miss = [], dir = db.dir || 0, open = false;
     const face = (w, en) => en ? `<span class="mn">${mix(w[2])}</span>` : `<span class="hw" lang="${subj(s).lang}">${esc(w[0])}${w[1] ? `<span class="rest">${esc(w[1])}</span>` : ''}</span>`;
     const show = () => { open = false; step(i, q.length); const w = q[i].w;
@@ -87,7 +100,7 @@ function cards(s, id) {
     const rate = ok => { if (!open) return; open = false; mark(s, q[i].k, ok); if (!ok) miss.push(q[i]); $('#card').classList.add(ok ? 'offr' : 'offl'); act(''); setTimeout(() => { if (!$('#card')) return; ++i < q.length ? show() : end(); }, calm ? 0 : 190); };
     const drag = c => { let x0 = null, dx = 0; c.onpointerdown = e => { if (open) { x0 = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); } }; c.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; c.style.translate = dx + 'px 0'; c.style.rotate = dx / 28 + 'deg'; c.dataset.lean = dx > 50 ? 'y' : dx < -50 ? 'n' : ''; }; c.onpointerup = c.onpointercancel = e => { if (x0 === null) return; x0 = null; if (e.type === 'pointerup' && Math.abs(dx) > 90) return rate(dx > 0); c.style.translate = c.style.rotate = ''; c.dataset.lean = ''; }; };
     keys = e => { if (e.key === 'ArrowRight') rate(true); if (e.key === 'ArrowLeft') rate(false); };
-    const end = () => { const m = miss, ok = q.length - m.length; finish(ok, q.length, m.length ? 'Go round again' : 'You knew every word', m.length ? 'Do just the ones you missed, until none are left.' : 'Test this list again tomorrow, and once more in a week.', `<a class="btn o" href="${id === 'all' ? `#/${s}/vocabulary` : base}">Finish</a>` + (m.length ? `<button class="btn p" id="ag">Do the ${m.length} I missed</button>` : `<a class="btn p" href="${base}/quiz">Try the quiz</a>`)); if (m.length) $('#ag').onclick = () => { q = shuffle(m); i = 0; miss = []; show(); }; };
+    const end = () => { const m = miss, ok = q.length - m.length; finish(ok, q.length, m.length ? 'Go round again' : 'You knew every word', m.length ? 'Do just the ones you missed, until none are left. They will come back tomorrow too.' : 'Test this list again tomorrow, and once more in a week.', `<a class="btn o" href="${id === 'all' ? `#/${s}/vocabulary` : base}">Finish</a>` + (m.length ? `<button class="btn p" id="ag">Do the ${m.length} I missed</button>` : `<a class="btn p" href="${base}/quiz">Try the quiz</a>`)); if (m.length) $('#ag').onclick = () => { q = shuffle(m); i = 0; miss = []; show(); }; };
     show(); });
   return player(deckName(s, id) + ': flashcards', base);
 }
@@ -95,10 +108,10 @@ function cards(s, id) {
 function choices(make, o) {
   later(() => { let qs = make(), i = 0, ok = 0, wrong = [];
     const show = () => { step(i, qs.length); const x = qs[i]; stage(`<p class="ask">${x.ask}</p><h2 class="${x.en ? 'mn' : 'hw'}" tabindex="-1">${x.q}</h2><div class="opts">${x.ops.map((h, k) => `<button class="opt" data-k="${k}">${h}</button>`).join('')}</div>`); act(''); if (i) $('#stage h2').focus({ preventScroll: true });
-      $('#stage').onclick = e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; const r = +b.dataset.k === x.ok; ok += r; if (!r) wrong.push(x); if (x.k) mark(o.s, x.k, r); $('#stage').querySelectorAll('.opt').forEach((y, k) => { y.disabled = true; y.classList.add(k === x.ok ? 'yes' : y === b ? 'no' : 'dim'); });
+      $('#stage').onclick = e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; const r = +b.dataset.k === x.ok; ok += r; if (!r) wrong.push(x); if (x.k) mark(o.s, x.k, r); if (x.kw && !r) mark(o.s, x.kw, false); $('#stage').querySelectorAll('.opt').forEach((y, k) => { y.disabled = true; y.classList.add(k === x.ok ? 'yes' : y === b ? 'no' : 'dim'); });
         act(`<div class="fb ${r ? 'y' : 'n'}"><div role="status"><b>${r ? 'Right' : 'Not quite'}</b><p>${x.after}</p></div><button class="btn p" id="nx">${i + 1 < qs.length ? 'Next' : 'See how you did'}</button></div>`); $('#act').className = 'up'; $('#nx').focus({ preventScroll: true }); $('#nx').onclick = () => { ++i < qs.length ? show() : end(); }; }; };
     keys = e => { const b = /^[1-4]$/.test(e.key) && document.querySelector(`#stage .opt:nth-child(${e.key})`); if (b) b.click(); };
-    const end = () => { $('#stage').onclick = null; finish(ok, qs.length, ok === qs.length ? 'All right' : ok / qs.length >= .7 ? 'Nearly all of them' : 'Worth another go', wrong.length ? 'Look over the ones you missed.' : 'Try something harder next.', `<a class="btn o" href="${o.href}">Finish</a><button class="btn p" id="ag">${o.more}</button>`, wrong.length ? `<div class="missed">${wrong.map(x => `<p>${x.after}</p>`).join('')}</div>` : ''); $('#ag').onclick = () => { qs = make(); i = ok = 0; wrong = []; show(); }; };
+    const end = () => { $('#stage').onclick = null; finish(ok, qs.length, ok === qs.length ? 'All right' : ok / qs.length >= .7 ? 'Nearly all of them' : 'Worth another go', wrong.length ? 'Look over the ones you missed. Any words will come back for another try.' : 'Try something harder next.', `<a class="btn o" href="${o.href}">Finish</a><button class="btn p" id="ag">${o.more}</button>`, wrong.length ? `<div class="missed">${wrong.map(x => `<p>${x.after}</p>`).join('')}</div>` : ''); $('#ag').onclick = () => { qs = make(); i = ok = 0; wrong = []; show(); }; };
     show(); });
   return player(o.name, o.href);
 }
@@ -109,7 +122,7 @@ function wordQ(s, c, dir, near) {
   const ops = shuffle([w, ...ds.slice(0, 3)]), face = (y, en) => en ? mix(y[2]) : lt(s, y[0]);
   return { ask: dir ? `Which is the ${subj(s).name}?` : 'What does it mean?', en: dir, q: face(w, dir), ops: ops.map(y => face(y, !dir)), ok: ops.indexOf(w), after: wordRow(s, w).join(' '), k: c.k };
 }
-function quiz(s, id) { const d = deck(s, id); if (!d || !d.length) return null; const base = `#/${s}/vocabulary${id === 'all' ? '' : '/' + id}`;
+function quiz(s, id) { const d = deck(s, id); if (!d || !d.length) return id === 'missed' ? nothing(s, 0) : null; const base = `#/${s}/vocabulary${id === 'all' ? '' : '/' + id}`;
   return choices(() => shuffle(d).slice(0, 12).map((c, i) => wordQ(s, c, i % 3 === 2, d)), { s, name: deckName(s, id) + ': quiz', href: base, more: 'Another quiz' }); }
 const tagged = s => D(s).topics.flatMap(t => ['A', 'B'].flatMap(k => sv(t, k))).filter(y => y.x[2]);
 const tagsOf = s => [...new Set(tagged(s).map(y => y.x[2]))];
@@ -120,7 +133,7 @@ function quick(s) {
   const make = () => { const back = shuffle(deck(s, 'missed')).slice(0, 2), rest = shuffle(all.filter(x => !back.some(y => y.k === x.k || y.w[0] === x.w[0]))).slice(0, 6 - back.length);
     const v = [...back, ...rest].map((c, i) => wordQ(s, c, i > 3, all));
     const plain = x => x.replace(/<[^>]+>/g, ''), mean = y => plain(y[1]).split(':').pop().trim(), f = shuffle(d.forms).slice(0, 2).map(x => { const ops = shuffle([x, ...shuffle(d.forms).filter((y, k, z) => mean(y) !== mean(x) && z.findIndex(q => mean(q) === mean(y)) === k).slice(0, 3)]); return { ask: 'What does this form mean?', q: lt(s, x[0]), ops: ops.map(y => plain(y[1]).split(':').pop().trim()), ok: ops.indexOf(x), after: `${lt(s, x[0])} is from ${x[1]}` }; });
-    const by = {}; shuffle(tagged(s)).forEach(y => by[y.x[2]] = by[y.x[2]] || y); const c = shuffle(Object.values(by)).slice(0, 2).map(y => { const ops = tagOps(s, y.x[2]); return { ask: 'Which construction is this?', q: `<span class="long">${lt(s, y.x[0])}</span>`, ops, ok: ops.indexOf(y.x[2]), after: `<b>${y.x[2]}.</b> ${mix(y.x[1].split(' / ')[0])}` }; });
+    const by = {}; shuffle(tagged(s)).forEach(y => by[y.x[2]] = by[y.x[2]] || y); const c = shuffle(Object.values(by)).slice(0, 2).map(y => { const ops = tagOps(s, y.x[2]); return { ask: 'Which construction is this?', q: `<span class="long">${lt(s, y.x[0])}</span>`, ops, ok: ops.indexOf(y.x[2]), kw: y.id, after: `<b>${y.x[2]}.</b> ${mix(y.x[1].split(' / ')[0])}` }; });
     return shuffle([...v, ...f, ...c]); };
   return choices(make, { s, name: 'Ten quick questions', href: `#/${s}`, more: 'Ten more' });
 }
@@ -195,7 +208,7 @@ function sentences(s) {
   const d = D(s), all = d.topics;
   return ['Sentences', `<h1 tabindex="-1">Sentences</h1><p class="lead">Translate it, check it, and give yourself the mark if you got the construction right.</p>
   <a class="cta" href="#/${s}/sentences/mixed"><span><b>Ten mixed sentences</b><span>Name the construction, then translate</span></span>${ic('ch')}</a>
-  <section class="sec"><h2>Choose what goes in</h2><p class="mut" style="margin-bottom:12px">Pick the topics you want, then do ten from those.</p><div class="chips wrap" id="pick">${all.map(t => `<button class="chip" data-id="${t.id}" aria-pressed="false">${mix(t.title)}</button>`).join('')}</div><button class="btn o" id="pickgo" style="margin-top:16px;width:100%;max-width:360px" disabled>Choose at least one topic</button></section>
+  ${dueOf(s, 1).length ? againLink(s, 1) : ''}<section class="sec"><h2>Choose what goes in</h2><p class="mut" style="margin-bottom:12px">Pick the topics you want, then do ten from those.</p><div class="chips wrap" id="pick">${all.map(t => `<button class="chip" data-id="${t.id}" aria-pressed="false">${mix(t.title)}</button>`).join('')}</div><button class="btn o" id="pickgo" style="margin-top:16px;width:100%;max-width:360px" disabled>Choose at least one topic</button></section>
   ${d.mixed ? `<section class="sec list"><h2>Harder practice</h2>${d.mixed.map(m => go(`#/${s}/sentences/${m.id}`, m.title === 'Polycrates’ ring' ? 'The story of Polycrates’ ring' : m.title, m.id === 'm1' ? 'One construction in each sentence' : m.id === 'm2' ? 'Two constructions in most sentences' : 'From Herodotus Book 3, in ten sentences')).join('')}</section>` : ''}
   <details class="sec"><summary>A method for any sentence</summary><ol style="padding-left:22px;display:grid;gap:8px;max-width:64ch"><li><b>Find the verb</b>, or verbs. Work out person, tense and voice from the ending.</li><li><b>Find the subject:</b> a nominative, or the person in the verb ending.</li><li><b>Find the object</b> and any other nouns, with their prepositions.</li><li><b>Find every participle</b> and the noun it agrees with.</li><li><b>Translate, then reread your English.</b> If it does not make sense, go back to the verb.</li></ol></details>`];
 }
@@ -204,7 +217,7 @@ function pickSetup(s) { const el = $('#pick'); if (!el) return; const b = $('#pi
   b.onclick = () => { location.hash = `#/${s}/sentences/pick-${on().join('-')}`; }; }
 
 /* ---------- a set of sentences ---------- */
-function sv(t, k) { return t[k].map(x => ({ x, gl: t['g' + k] })); }
+function sv(t, k) { return t[k].map((x, i) => ({ x, gl: t['g' + k], id: `${t.id}~${k}~${i}` })); }
 const noteOf = (x, tag) => (tag && x[2]) || x[3] ? `<p class="sm">${tag && x[2] ? `<b>${x[2]}.</b> ` : ''}${x[3] ? mix(x[3]) : ''}</p>` : '';
 const plainW = y => bare(y).replace(/[^\p{L} ]/gu, '');
 function glossFor(it) { if (!it.gl) return ''; const sent = plainW(it.x[0]).split(' '); const g = it.gl.split(' · ').filter(e => plainW(e).split(' ').filter(y => y.length > 2).some(y => sent.some(z => z === y || y.length > 3 && z.slice(0, 4) === y.slice(0, 4) || (y.length > 5 && z.includes(y.slice(0, 5)))))); return g.length ? `<p class="gl">${g.map(mix).join('<br>')}</p>` : ''; }
@@ -216,11 +229,11 @@ function setPage(s, o) { // name, back, items, key, tag, next, advice, page
     const write = x => { $('#st').insertAdjacentHTML('beforeend', '<div id="wr"><p class="ask">Say or write your translation, then check it.</p><button class="lk" id="ty">Type it here</button></div>'); act('<button class="btn p" id="chk">Show the translation</button>'); if ($('.pill')) $('#chk').focus({ preventScroll: true });
       $('#ty').onclick = () => { $('#wr').innerHTML = '<label class="ask" for="ta">Your translation</label><textarea id="ta" spellcheck="false"></textarea>'; $('#ta').focus(); };
       $('#chk').onclick = () => { const mine = $('#ta') && $('#ta').value.trim(); $('#wr').innerHTML = `${mine ? `<p class="ask">You wrote</p><p>${esc(mine)}</p>` : ''}<div class="model" tabindex="-1">${x[1].split(/ \/ (?=[A-Z])/).map((a, k) => `<p>${k ? '<span class="mut">or</span> ' : ''}${mix(a)}</p>`).join('')}${noteOf(x, !o.tag && 0)}</div>`; act('<p>Did you get the construction right?</p><button class="btn no" data-r="0">Not yet</button><button class="btn yes" data-r="1">Yes</button>'); $('#act').className = 'up'; $('#act').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { rate(b.dataset.r === '1'); } }; $('#act [data-r="1"]').focus({ preventScroll: true }); $('#wr .model').scrollIntoView({ block: 'nearest' }); }; };
-    const rate = y => { y ? ok++ : miss.push(q[i]); ++i < q.length ? show() : end(); };
+    const rate = y => { if (q[i].id) mark(s, q[i].id, y); y ? ok++ : miss.push(q[i]); ++i < q.length ? show() : end(); };
     keys = e => { const b = /^[1-4]$/.test(e.key) && e.target.id !== 'ta' && document.querySelector(`#st .opt:nth-child(${e.key})`); if (b) b.click(); };
     const end = () => { const n = q.length, r = ok / n, lv = r >= .9 ? 0 : r >= .6 ? 1 : 2, m = miss; if (o.key && !again) { db.set[o.key] = [ok, n]; save(); }
       const adv = (o.advice || ['Move on to something harder, or come back to this in a week.', 'Look at the ones you missed, then do another ten.', 'Go back to the recap for the ones you missed, then try again.'])[lv];
-      finish(ok, n, ['Secure', 'Nearly', 'Not yet'][lv], again ? 'Those were just the ones you missed.' : adv, `<a class="btn o" href="${o.back[0]}">Finish</a>` + (m.length ? `<button class="btn ${o.next && lv && !again ? 'o' : 'p'}" id="ag">Do the ${m.length} I missed</button>` : '') + (o.next && lv && !again ? `<a class="btn p" href="${o.next[0]}">${o.next[1]}</a>` : !m.length ? `<button class="btn p" id="al">${o.key ? 'Do this set again' : 'Ten more'}</button>` : ''), m.length ? `<div class="missed">${m.map(y => `<div><p class="big" lang="${lang}">${esc(y.x[0])}</p><p>${mix(y.x[1])}</p>${noteOf(y.x, o.tag)}</div>`).join('')}</div>` : '');
+      finish(ok, n, ['Secure', 'Nearly', 'Not yet'][lv], again ? 'Those were just the ones you missed.' : adv, `<a class="btn o" href="${o.back[0]}">Finish</a>` + (m.length ? `<button class="btn ${o.next && lv && !again ? 'o' : 'p'}" id="ag">Do the ${m.length} I missed</button>` : '') + (o.next && lv && !again ? `<a class="btn p" href="${o.next[0]}">${o.next[1]}</a>` : !m.length && !o.once ? `<button class="btn p" id="al">${o.key ? 'Do this set again' : 'Ten more'}</button>` : ''), m.length ? `<div class="missed">${m.map(y => `<div><p class="big" lang="${lang}">${esc(y.x[0])}</p><p>${mix(y.x[1])}</p>${noteOf(y.x, o.tag)}</div>`).join('')}</div>` : '');
       if ($('#ag')) $('#ag').onclick = () => { q = m; i = ok = 0; miss = []; again = true; show(); }; if ($('#al')) $('#al').onclick = () => { q = o.items(); i = ok = 0; miss = []; again = false; show(); }; };
     show(); });
   return player(o.name, o.back[0]);
@@ -236,6 +249,8 @@ function sentenceSet(s, id) {
     return setPage(s, { name: 'Ten mixed sentences', back: B, items, tag: true }); }
   if (id.startsWith('pick-')) { const ids = id.slice(5).split('-'), ts = d.topics.filter(t => ids.includes(t.id)); if (!ts.length) return null; const pool = ts.flatMap(t => ['A', 'B'].flatMap(k => sv(t, k)));
     return setPage(s, { name: 'Ten from your topics', back: B, items: () => shuffle(pool).slice(0, 10), tag: ts.length > 1 }); }
+  if (id === 'missed') { const all = [...d.topics.flatMap(t => ['A', 'B'].flatMap(k => sv(t, k))), ...(d.mixed || []).flatMap(m => sv(m, 'A'))], due = dueOf(s, 1), items = () => shuffle(all.filter(y => due.includes(y.id))).slice(0, 10);
+    return items().length ? setPage(s, { name: 'Sentences to go back over', back: B, items, tag: true, once: true, advice: ['These will come back in a few days, to check that you still know them.', 'Look at the ones you missed. They will come back tomorrow.', 'Look at the ones you missed, and reread the recap for that topic. They will come back tomorrow.'] }) : nothing(s, 1); }
   const m = (d.mixed || []).find(x => x.id === id); if (!m) return null;
   return setPage(s, { name: m.title, back: B, items: () => sv(m, 'A'), key: `${s}-${m.id}`, page });
 }
