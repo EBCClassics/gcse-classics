@@ -99,7 +99,7 @@ ${wave(296, 26, '#1b6aa8')}
 ${wave(332, 24, '#62b6f3', 40)}${wave(364, 18, '#c9e6fb', -20)}</svg>`;
 function home() {
   const s = cur(), stories = [...new Set(S.map(x => x.story))];
-  const D = { read: 'Meanings, word order and English', translate: 'Write your own, then check it', analyse: 'Style points and what they do', exam: '4, 8 and 10-mark questions' };
+  const D = { read: 'Meanings, word order and English', translate: 'Write your own, then check it', analyse: 'Style points and what they do', exam: 'Quick checks, 4, 8 and 10 marks, and how to answer' };
   return `<section id="hero"><div class="in"><h1>Tales from Herodotus</h1><p>Read it, translate it, analyse it and practise for the exam.</p><button class="btn" data-sec="${s.i}" data-to="read">Open section ${s.n}</button></div>${ART}</section>
   <div class="two"><div class="box"><h3>Section ${s.n}: ${esc(s.title)}</h3><div style="margin-top:6px">${Object.entries(STEPS).map(([k, n]) => `<button class="srow go" data-go="${k}"><span><b>${n}</b><span class="sm mut">${D[k]}</span></span><span class="mut">${I.r}</span></button>`).join('')}</div></div>
   <div class="box today"><h2>Ten quick questions</h2><p>Vocabulary, gaps, word order and style, mixed together. It takes about five minutes.</p><div><button class="btn p" data-quiz="mixed">Start</button></div></div></div>
@@ -169,8 +169,9 @@ function analyse() {
 
 /* ---------- exam ---------- */
 function exam() {
-  const s = cur(), k = sub.ex ||= 'four', h = seg('ex', { four: '4 marks', eight: '8 marks', ten: '10 marks', tech: 'How to' });
+  const s = cur(), k = sub.ex ||= 'comp', h = seg('ex', { comp: 'Check', four: '4 marks', eight: '8 marks', ten: '10 marks', tech: 'How to' });
   if (k === 'ten' || k === 'tech') return h + page(k);
+  if (k === 'comp') return h + compPage(s);
   const q = s.exam[k], id = s.i + '-' + k, rec = st.ex[id] || {}, mins = k === 'four' ? 5 : 12;
   const L = q.r ? s.lines.filter(l => l.n >= q.r[0] && l.n <= q.r[1]) : null;
   const gk = L ? L.map(l => `<div class="ln"><i>${l.n % 5 === 0 || l === L[0] ? l.n : ''}</i><div>${esc(l.t.map(t => (t.pre || '') + t.s + (t.p || '')).join(' '))}</div></div>`).join('') : esc(q.gk);
@@ -185,6 +186,10 @@ function exam() {
 }
 
 /* the 10-mark and technique pages keep their original wording */
+/* short questions on the section, with answers where there are any */
+function compPage(s) { const L = s.exam.comp || [];
+  return `<div class="pagebody" style="max-width:760px;margin:auto"><p class="mut">Answer from memory first. Then tap to see what earns the marks.</p>${L.map((q, i) => { const id = `c${s.i}-${i}`; return `<div class="comp"><label class="lab" for="pg-${id}"><span>${esc(q.q)}</span>${q.m ? `<span>[${q.m}]</span>` : ''}</label><textarea id="pg-${id}" data-pg="${id}" rows="3" aria-label="${esc(q.q)}">${esc(st.page[id] || '')}</textarea>${q.a ? `<details><summary>Show what earns the marks</summary><p>${esc(q.a)}</p></details>` : ''}</div>`; }).join('')}</div><div class="row" style="max-width:760px;margin:20px auto 0"><button class="btn" data-a="copypage">Copy what I wrote</button><span class="sm mut" id="copied" aria-live="polite"></span></div>`; }
+
 function page(k) { const P = window.PAGES[k], c = P.find(x => x.id === sub[k]) || P[0], i = P.indexOf(c), d = document.createElement('div'); d.innerHTML = c.h;
   d.querySelectorAll('textarea').forEach((t, n) => { t.dataset.pg = `${c.id}-${n}`; t.id = `pg-${c.id}-${n}`; t.textContent = st.page[t.dataset.pg] || ''; });
   d.querySelectorAll('.xpar').forEach((p, n) => { p.dataset.par = n; });
