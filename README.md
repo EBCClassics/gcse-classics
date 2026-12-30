@@ -3,7 +3,7 @@
 Interactive study tools for the OCR 2027–28 set-text prescriptions
 (Eastbourne College Classics). Everything runs in the browser; no data is
 collected or sent anywhere, so the pages are safe to embed in Teams. The
-hub and the new Herodotus and Pyramus sites also remember answers in the pupil's own
+hub and the four set-text sites also remember answers in the pupil's own
 browser; set `SAVING` to `false` in `hub/config.js`, or at the top of that text's
 `app.js`, to stop that.
 
@@ -19,7 +19,9 @@ gcse-classics/
 │   ├── art.js, fonts/    ← pictures and fonts
 ├── old/index.html        ← the earlier landing page, linked from the hub
 ├── gellius-pliny/
-│   └── index.html        ← Gellius & Pliny — 8-tab app (Latin prose)
+│   ├── index.html        ← Gellius and Pliny — new design (Latin prose)
+│   ├── app.js, data.js, fonts/   ← same arrangement as herodotus/
+│   └── old/index.html    ← the earlier 8-tab version, linked from the new one
 ├── pyramus-thisbe/
 │   ├── index.html        ← Pyramus & Thisbe — new design (Latin verse)
 │   ├── app.js, data.js, fonts/   ← same arrangement as herodotus/
@@ -31,7 +33,9 @@ gcse-classics/
 │   ├── fonts/            ← fonts, so nothing loads from another site
 │   └── old/index.html    ← the earlier 12-tab version, linked from the new one
 └── odyssey-10/
-    └── index.html        ← Odyssey 10 (Circe) — 5-tool app (Greek verse)
+    ├── index.html        ← Odyssey 10 (Circe) — new design (Greek verse)
+    ├── app.js, data.js, fonts/   ← same arrangement as herodotus/
+    └── old/index.html    ← the earlier 5-tool version, linked from the new one
 ```
 
 The landing page links to each text by folder, so the whole thing works as a
@@ -51,13 +55,9 @@ just upload the folder and keep the structure intact.
 
 ## Updating one text on its own (the whole point)
 
-Each text apart from Herodotus and Pyramus & Thisbe is a single self-contained `index.html` inside its own folder (for those two, edit `data.js` for content and raise the `?v=` numbers in `index.html` afterwards), so the
-four apps never touch each other. To update just one text:
-
-1. Build/export that text's new app as a single HTML file.
-2. Rename it to `index.html`.
-3. Drop it into that text's folder, replacing the old `index.html`.
-4. Re-upload (drag the folder to Netlify again, or push the one changed file).
+Each text has its own folder. Edit `data.js` for content and raise the `?v=` numbers in `index.html` afterwards. The four
+texts never touch each other. Push the changed files, or drag the folder to
+Netlify again.
 
 Nothing else changes — the landing page and the other three texts are untouched.
 
